@@ -18,7 +18,7 @@ const previews = [
     <section>
       <div class="flex items-baseline justify-between gap-2">
         <h2>{title}</h2>
-        {label && <a class="text-sm" href={"/" + section}>See all {label}</a>}
+        {label && <a class="control text-sm" href={"/" + section}>See all {label} →</a>}
       </div>
       {section === "blog" || section === "projects"
         ? <Cards entries={(await published(section)).slice(0, 3)} />

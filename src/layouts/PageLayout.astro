@@ -15,9 +15,9 @@ const current = Astro.url.pathname.split("/")[1];
     <header class="sticky top-0 z-30 border-b border-stone-500/15 backdrop-blur-md">
       <div class="bar flex flex-wrap items-center gap-3 sm:gap-6">
         <a class="mr-auto font-semibold tracking-tight" href="/">{siteName}</a>
-        <nav class="flex gap-5 text-sm max-sm:order-last max-sm:w-full" aria-label="主导航">
+        <nav class="flex gap-1 text-sm max-sm:order-last max-sm:w-full" aria-label="主导航">
           {Object.entries(navigation).map(([section, label]) => (
-            <a href={"/" + section} aria-current={section === current ? "page" : undefined}>{label}</a>
+            <a class="control" href={"/" + section} aria-current={section === current ? "page" : undefined}>{label}</a>
           ))}
         </nav>
         <Search />

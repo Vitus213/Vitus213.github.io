@@ -7,15 +7,15 @@ import "remark-github-blockquote-alert/alert.css";
   article img[src^="data:image/svg"] { background: white; padding: .75rem; }
   article .markdown-alert-title { gap: .5rem; font-family: var(--font-sans); }
   article .code { position: relative; }
-  article .code pre { padding-top: 2.5rem; }
+  article .code > pre { padding-top: 2.8rem; }
   article .code::before, article .code button {
     position: absolute; top: .5rem; padding: .1rem .6rem; font: .8rem/1.6 var(--font-sans);
   }
   article .code::before { content: attr(data-lang); left: .5rem; color: #b4bbc3; }
-  article .code button { right: .5rem; color: white; border-radius: .35rem; background: #ffffff18; }
+  article .code button { right: .5rem; color: white; background: #ffffff18; min-height: 1.85rem; }
   article .code button:hover { background: #ffffff30; }
   article :is(h1,h2,h3,h4,h5,h6) { position: relative; }
-  article .heading-anchor { position: absolute; right: 100%; top: 0; padding-right: .35rem; color: var(--accent); font-weight: 400; }
+  article .heading-anchor { position: absolute; right: 100%; top: 0; width: 1.5rem; color: var(--accent); font-weight: 400; font-size: 1rem; line-height: 1.8; }
   article .heading-anchor::before { content: "#"; }
   article .heading-anchor[data-status]::before { content: attr(data-status); font-size: .8rem; }
   @media (hover: hover) {
@@ -34,7 +34,7 @@ import "remark-github-blockquote-alert/alert.css";
   function copyButton(label: string, text: () => string, anchor = false) {
     const button = document.createElement("button");
     button.setAttribute("aria-label", label);
-    button.className = anchor ? "heading-anchor" : "code-copy";
+    button.className = anchor ? "heading-anchor" : "control code-copy";
     button.textContent = anchor ? "" : "复制";
     button.onclick = async () => {
       try {

@@ -5,7 +5,17 @@ import PagefindConfig from "astro-pagefind/components/PagefindConfig.astro";
 <pagefind-modal-trigger placeholder="搜索" shortcut="mod+k"></pagefind-modal-trigger>
 <pagefind-modal></pagefind-modal>
 <style>
+  pagefind-modal-trigger, pagefind-modal {
+    --pf-border-radius: var(--radius);
+    --pf-font: var(--font-sans);
+    --pf-background: var(--surface);
+  }
+  /* Pagefind resets color-scheme on its controls. */
+  :global(html.dark) pagefind-modal-trigger :global(button) { color-scheme: dark !important; }
   pagefind-modal-trigger { width: 11rem; white-space: nowrap; }
+  pagefind-modal :global(dialog) { border-radius: var(--panel-radius) !important; }
+  pagefind-modal :global(button) { border-radius: var(--radius) !important; }
+  pagefind-modal-trigger :global(button:hover) { background: var(--tint) !important; border-color: var(--accent) !important; }
   @media (max-width: 840px) {
     pagefind-modal-trigger { width: 36px; }
     pagefind-modal-trigger :global(.pf-trigger-text),

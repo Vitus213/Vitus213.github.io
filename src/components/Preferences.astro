@@ -12,14 +12,14 @@ const choices = [
   }],
 ] as const;
 ---
-<button popovertarget="preferences" aria-label="阅读设置" class="size-9 rounded-lg font-serif hover:bg-stone-500/10">Aa</button>
-<form id="preferences" popover="auto" class="space-y-3 rounded-xl border border-stone-500/20 p-5 text-sm shadow-lg">
+<button popovertarget="preferences" aria-label="阅读设置" class="control icon font-serif">Aa</button>
+<form id="preferences" popover="auto" class="space-y-3 p-5 text-sm shadow-lg">
   {choices.map(([key, title, initial, options]) => (article || key === "accent" || key === "background") && (
     <fieldset>
       <legend class="float-left w-14 py-2">{title}</legend>
       <div class:list={["grid gap-1", key === "background" ? "grid-cols-4" : "grid-cols-3"]}>
         {Object.entries(options).map(([value, label]) => (
-          <label class="cursor-pointer rounded-md py-2 text-center hover:bg-stone-500/5 has-checked:bg-stone-500/15 has-focus-visible:outline">
+          <label class="control">
             <input class="sr-only" type="radio" name={key} value={value} checked={value === initial} />{label}
           </label>
         ))}
@@ -29,7 +29,7 @@ const choices = [
   <label class="flex items-center gap-4 py-2">背景强度
     <input class="min-w-0 flex-1" type="range" name="strength" min="0" max="1" step="0.05" />
   </label>
-  {article && <label class="flex cursor-pointer justify-between border-t border-stone-500/15 pt-3">专注阅读<input type="checkbox" name="focus" /></label>}
+  {article && <label class="flex cursor-pointer items-center justify-between border-t border-stone-500/15 pt-3">专注阅读<input type="checkbox" role="switch" name="focus" /></label>}
 </form>
 <script>
   document.addEventListener("astro:page-load", () => {

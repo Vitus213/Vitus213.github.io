@@ -19,23 +19,26 @@ article[data-post] { font-size: var(--font-size); line-height: 1.9; }
 article[data-post] :is(h1,h2,h3,h4) { line-height: 1.45; text-wrap: pretty; }
 article[data-post] h1 { font-size: 1.65em; }
 article[data-post] pre { font-size: .88em; line-height: 1.65; }
-article[data-post] img { border-radius: .5rem; }
+article[data-post] :is(img,pre) { border-radius: var(--panel-radius); }
+article[data-post] .markdown-alert { border-radius: 0 var(--radius) var(--radius) 0; }
+.meta a { background: var(--tint); min-height: 30px; padding: .25rem .6rem; }
+.meta a:hover { background: var(--selected); }
 article[data-post] blockquote { font-style: normal; }
 article[data-post] blockquote p::before, article[data-post] blockquote p::after { content: none; }
 .adjacent, .related { margin-top: 3rem; padding-top: 1.5rem; border-top: 1px solid var(--line); }
 .adjacent > a { flex: 1; }
 .related { display: grid; gap: .75rem; }
 .rail { font-size: .875rem; margin-bottom: 1rem; min-width: 0; }
-.rail summary { font-weight: 600; padding-block: .5rem; }
+.rail summary { font-weight: 600; padding: .5rem .65rem; }
 .rail nav { overflow: auto; max-height: min(50vh, 30rem); scrollbar-width: thin; overscroll-behavior: contain; }
 .reader .rail nav a {
   display: block; color: color-mix(in srgb, currentColor 74%, transparent);
-  padding: .45rem .75rem; border-left: 2px solid var(--line); overflow-wrap: anywhere;
+  padding: .45rem .75rem; overflow-wrap: anywhere;
 }
 .reader .rail nav a:is(:hover,[aria-current]) {
-  color: var(--accent); border-color: currentColor; text-decoration: none;
-  background: color-mix(in srgb, var(--accent) 7%, transparent);
+  color: var(--accent); background: var(--tint);
 }
+.reader .rail nav a[aria-current] { background: var(--selected); font-weight: 600; }
 .reader .rail nav a[data-depth="3"] { padding-left: 1.6rem; font-size: .82rem; }
 @media (max-width: 1199px) {
   .outline-nav {
@@ -47,7 +50,7 @@ article[data-post] blockquote p::before, article[data-post] blockquote p::after 
 @media (max-width: 639px) {
   .reading-page { padding-top: 1.25rem; }
   .rail { border-bottom: 1px solid var(--line); }
-  .outline-nav { top: 97px; }
+  .outline-nav { top: 94px; }
   .paper { padding-top: 1rem; }
   .adjacent { flex-direction: column; }
 }
