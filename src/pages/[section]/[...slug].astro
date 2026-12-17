@@ -1,0 +1,26 @@
+---
+import { render } from "astro:content";
+import PageLayout from "@layouts/PageLayout.astro";
+import Reader from "@components/Reader.astro";
+import ArticleTools from "@components/ArticleTools.astro";
+import { published, type Article } from "@lib/content";
+import { catalog, type Context } from "@lib/catalog";
+
+export async function getStaticPaths() {
+  const entries = await published();
+  const { context } = catalog(entries);
+  return entries.map(entry => ({
+    params: { section: entry.collection, slug: entry.id },
+    props: { entry, context: context(entry) },
+  }));
+}
+interface Props { entry: Article; context: Context }
+const { entry, context } = Astro.props;
+const { Content, headings } = await render(entry);
+---
+<PageLayout title={entry.data.title} description={entry.data.description} wide>
+  <Reader {entry} {headings} {context}>
+    <article data-post><Content /></article>
+  </Reader>
+  <ArticleTools />
+</PageLayout>

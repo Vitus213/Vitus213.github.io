@@ -1,0 +1,23 @@
+---
+import { getCollection, render } from "astro:content";
+interface Props { section: "work" | "education"; preview?: boolean }
+const { section, preview } = Astro.props;
+const entries = (await getCollection(section))
+  .sort((a, b) => b.data.dateStart.getTime() - a.data.dateStart.getTime());
+const month = (date: Date | string) => typeof date === "string" ? date :
+  date.toLocaleString("en-US", { month: "short", year: "numeric" });
+---
+<ul class="space-y-8 pt-4">
+  {entries.slice(0, preview ? 3 : undefined).map(async entry => {
+    const data = entry.data;
+    const Content = preview && section === "work" ? null : (await render(entry)).Content;
+    return (
+      <li>
+        <div class="muted text-sm">{month(data.dateStart)} – {month(data.dateEnd)}</div>
+        <h3 class="mt-1 font-semibold">{"company" in data ? data.company : data.institution}</h3>
+        <p class="muted text-sm">{"role" in data ? data.role : data.degree}</p>
+        {Content && <article class="mt-4"><Content /></article>}
+      </li>
+    );
+  })}
+</ul>

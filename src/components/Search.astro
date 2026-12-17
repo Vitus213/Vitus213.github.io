@@ -1,0 +1,15 @@
+---
+import PagefindConfig from "astro-pagefind/components/PagefindConfig.astro";
+---
+<PagefindConfig />
+<pagefind-modal-trigger placeholder="搜索" shortcut="mod+k"></pagefind-modal-trigger>
+<pagefind-modal></pagefind-modal>
+<style>
+  pagefind-modal-trigger { width: 11rem; white-space: nowrap; }
+  @media (max-width: 840px) {
+    pagefind-modal-trigger { width: 36px; }
+    pagefind-modal-trigger :global(.pf-trigger-text),
+    pagefind-modal-trigger :global(.pf-trigger-shortcut) { display: none !important; }
+    pagefind-modal-trigger :global(.pf-trigger-btn) { justify-content: center !important; padding: 0 !important; }
+  }
+</style>

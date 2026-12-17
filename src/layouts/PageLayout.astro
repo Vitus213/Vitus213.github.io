@@ -1,25 +1,31 @@
 ---
 import Head from "@components/Head.astro";
-import Header from "@components/Header.astro";
 import Footer from "@components/Footer.astro";
-import { SITE } from "@consts";
-
-type Props = {
-  title: string;
-  description: string;
-};
-
-const { title, description } = Astro.props;
+import Search from "@components/Search.astro";
+import Preferences from "@components/Preferences.astro";
+import { language, navigation, siteName } from "@consts";
+interface Props { title: string; description: string; wide?: boolean }
+const { wide, title, description } = Astro.props;
+const current = Astro.url.pathname.split("/")[1];
 ---
-
 <!doctype html>
-<html lang="en">
-  <head>
-    <Head title={`${title} | ${SITE.NAME}`} description={description} />
-  </head>
-  <body>
-    <Header />
-    <main>
+<html lang={language} id="top">
+  <head><Head {title} {description} /></head>
+  <body class="flex min-h-screen flex-col" data-layout={wide ? "reader" : current ? "list" : "home"}>
+    <header class="sticky top-0 z-30 border-b border-stone-500/15 backdrop-blur-md">
+      <div class="bar flex flex-wrap items-center gap-3 sm:gap-6">
+        <a class="mr-auto font-semibold tracking-tight" href="/">{siteName}</a>
+        <nav class="flex gap-5 text-sm max-sm:order-last max-sm:w-full" aria-label="主导航">
+          {Object.entries(navigation).map(([section, label]) => (
+            <a href={"/" + section} aria-current={section === current ? "page" : undefined}>{label}</a>
+          ))}
+        </nav>
+        <Search />
+        <Preferences article={wide} />
+      </div>
+    </header>
+    <main data-pagefind-body={wide || current === "work" || current === "education" ? "" : undefined}
+      class:list={["flex-1 pb-20", wide ? "reading-page" : "wrap pt-10 sm:pt-16"]}>
       <slot />
     </main>
     <Footer />

@@ -1,0 +1,40 @@
+/* One fixed layer behind the page. Keep texture away from the reading column. */
+body { isolation: isolate; }
+body::before {
+  --ink: color-mix(in srgb, var(--accent) 30%, transparent);
+  --dots: radial-gradient(circle, var(--ink) 1px, transparent 1.2px) center / 21px 21px;
+  --glow: radial-gradient(ellipse 56% 64% at 0% 0%, var(--ink), transparent),
+    radial-gradient(ellipse 48% 60% at 100% 88%, var(--ink), transparent);
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: var(--dots), var(--glow);
+  opacity: var(--strength, .55);
+}
+body:has(.reading-page)::before {
+  mask-image: linear-gradient(to right, black, #0001 28% 72%, black);
+}
+html[data-background=dots] body::before,
+html:is(:not([data-background]),[data-background=auto]) body[data-layout=list]::before { background: var(--dots); }
+html[data-background=glow] body::before { background: var(--glow); }
+html[data-background=grid] body::before {
+  --stroke: color-mix(in srgb, var(--accent) 14%, transparent) 1px, transparent 1px;
+  background: linear-gradient(var(--stroke)), linear-gradient(90deg, var(--stroke));
+  background-size: 32px 32px;
+}
+html[data-background=contour] body::before {
+  background: repeating-radial-gradient(ellipse 75% 50% at 12% 80%, transparent 0 22px, var(--ink) 23px, transparent 24px);
+}
+html[data-background=paper] body::before,
+html:is(:not([data-background]),[data-background=auto]) body:has([data-category="/categories/life"])::before {
+  background: repeating-linear-gradient(7deg, #a37b4214 0 1px, transparent 1px 4px), #dba95526;
+  mask-image: none;
+}
+@media (max-width: 760px) {
+  body::before { opacity: calc(var(--strength, .55) * .55); }
+  body:has(.reading-page)::before { mask-image: linear-gradient(to right, #0009, #0003 20% 80%, #0009); }
+}
+html[data-background=plain] body::before, body:has(.reader[data-focus=true])::before { content: none; }
+@media print { body::before, #preferences { display: none; } }

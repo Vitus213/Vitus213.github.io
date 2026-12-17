@@ -22,8 +22,7 @@
       {
         devShells.default = pkgs.mkShell {
           buildInputs = with pkgs; [
-            nodejs
-            # pnpm_9
+            nodejs_24
             pnpm_10
           ];
         };

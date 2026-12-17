@@ -1,0 +1,33 @@
+import { defineCollection } from "astro:content";
+import { glob } from "astro/loaders";
+import { z } from "astro/zod";
+
+const files = (base: string) => glob({ base, pattern: "**/*.{md,mdx}" });
+const article = z.object({
+  title: z.string(), description: z.string(), date: z.coerce.date(),
+  updated: z.coerce.date().optional(), draft: z.boolean().default(false),
+  dayOrder: z.number().int().default(0),
+  order: z.number().optional(),
+  toc: z.boolean().optional(),
+  layoutMode: z.enum(["auto", "reading"]).default("auto"),
+  tags: z.array(z.string()).optional(), category: z.string().optional(),
+});
+const period = z.object({
+  dateStart: z.coerce.date(), dateEnd: z.union([z.coerce.date(), z.string()]),
+});
+
+export const collections = {
+  blog: defineCollection({ loader: files("./content"), schema: article }),
+  projects: defineCollection({
+    loader: files("./src/content/projects"),
+    schema: article.extend({ demoURL: z.string().optional(), repoURL: z.string().optional() }),
+  }),
+  work: defineCollection({
+    loader: files("./src/content/work"),
+    schema: period.extend({ company: z.string(), role: z.string() }),
+  }),
+  education: defineCollection({
+    loader: files("./src/content/education"),
+    schema: period.extend({ institution: z.string(), degree: z.string() }),
+  }),
+};

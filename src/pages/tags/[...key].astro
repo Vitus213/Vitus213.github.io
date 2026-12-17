@@ -1,0 +1,6 @@
+---
+import Directory from "@layouts/Directory.astro";
+import { directoryPaths } from "@lib/catalog";
+export const getStaticPaths = () => directoryPaths("tags");
+---
+<Directory {...Astro.props} />

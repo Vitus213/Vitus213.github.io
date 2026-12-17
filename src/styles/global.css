@@ -1,73 +1,70 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import "tailwindcss";
+@plugin "@tailwindcss/typography";
+@custom-variant dark (&:where(.dark, .dark *));
 
-html {
-  overflow-y: scroll;
-  color-scheme: light;
+@theme {
+  --font-sans: "Source Sans 3", Inter, "Source Han Sans SC", "Noto Sans CJK SC", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  --font-serif: "Source Serif 4", Lora, "Source Han Serif SC", "Noto Serif CJK SC", "Songti SC", SimSun, serif;
+  --font-mono: "Maple Mono NF CN", "Maple Mono", "JetBrains Mono", "Source Han Mono SC", ui-monospace, monospace;
 }
 
-html.dark {
-  color-scheme: dark;
+:root {
+  --page-width: 1440px;
+  --article-width: 800px;
+  --rail-width: 220px;
+  --gap: 40px;
+  --gutter: clamp(24px, 3vw, 48px);
+  --font-size: 17px;
+  --reading-font: "Source Serif 4", Lora, "LXGW WenKai Screen", "LXGW WenKai", Kaiti SC, KaiTi, var(--font-serif);
+  --accent: light-dark(#087568, #5eead4);
 }
-
-html,
-body {
-  @apply size-full;
+html[data-accent=blue] { --accent: light-dark(#4149b1, #a5b4fc); }
+html[data-accent=rose] { --accent: light-dark(#ae244c, #fda4af); }
+html[data-font=serif] { --reading-font: var(--font-serif); }
+html[data-font=sans] { --reading-font: var(--font-sans); }
+html[data-size=small] { --font-size: 15px; }
+html[data-size=large] { --font-size: 20px; }
+html[data-width=narrow] { --article-width: 680px; }
+html[data-width=wide] { --article-width: 960px; }
+html { color-scheme: light; scroll-padding-top: 7.5rem; scrollbar-gutter: stable; accent-color: var(--accent); }
+button, summary { cursor: pointer; }
+html.dark { color-scheme: dark; }
+body { @apply bg-stone-50 text-stone-900 antialiased dark:bg-stone-950 dark:text-stone-100; }
+header { @apply bg-stone-50/90 dark:bg-stone-950/90; }
+.wrap, .bar { width: 100%; max-width: 1000px; margin-inline: auto; padding-inline: var(--gutter); }
+.bar { padding-block: 14px; }
+body:has(.reading-page) .bar { max-width: var(--page-width); }
+#preferences {
+  inset: 4.5rem max(12px, (100% - var(--page-width)) / 2 + var(--gutter)) auto auto;
+  margin: 0; width: min(318px, 100vw - 40px); max-height: calc(100dvh - 5.5rem);
+  overflow-y: auto; overscroll-behavior: contain;
 }
-
-body {
-  @apply font-sans antialiased;
-  @apply flex flex-col;
-  @apply bg-stone-100 dark:bg-stone-900;
-  @apply text-black/50 dark:text-white/75;
-}
-
-header {
-  @apply fixed top-0 left-0 right-0 z-50 py-5;
-  @apply bg-stone-100/75 dark:bg-stone-900/25;
-  @apply backdrop-blur-sm saturate-200;
-}
-
-main {
-  @apply flex-1 py-32;
-}
-
-footer {
-  @apply py-5 text-sm;
-}
+body:not(:has(.reading-page)) #preferences { right: max(12px, (100% - 1000px) / 2 + var(--gutter)); }
+#preferences label:has(:checked) { color: var(--accent); }
+.muted, header nav { @apply text-stone-600 dark:text-stone-400; }
+main > section { @apply mt-10 sm:mt-14; }
+main > h1, .paper > h1 { @apply text-3xl leading-tight font-semibold tracking-tight text-balance; }
+section > h2, section > div > h2 { @apply text-xl font-semibold tracking-tight; }
+main > h1 + ul { @apply mt-6; }
+a { @apply underline-offset-4 transition-colors; }
+a:hover, a[aria-current], main a:not(.card), footer a { color: var(--accent); }
+a:not(.card):hover, a[aria-current] { @apply underline; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
 
 article {
-  @apply max-w-full prose dark:prose-invert prose-img:mx-auto prose-img:my-auto;
-  @apply prose-headings:font-semibold prose-p:font-serif;
-  @apply prose-headings:text-black prose-headings:dark:text-white;
+  @apply prose prose-stone dark:prose-invert max-w-none leading-8;
+  @apply prose-headings:font-semibold prose-img:mx-auto;
+  font-family: var(--reading-font);
+  @apply prose-pre:overflow-x-auto prose-a:underline-offset-4;
+  overflow-wrap: anywhere;
 }
+article :is(h1,h2,h3,h4,h5,h6,button) { font-family: var(--font-sans); }
+article :is(pre,code,kbd) { font-family: var(--font-mono); font-variant-ligatures: none; }
+article table { display: block; overflow-x: auto; }
+article pre { overflow-wrap: normal; }
 
-@layer utilities {
-  article a {
-    @apply font-sans text-current underline underline-offset-2;
-    @apply decoration-black/15 dark:decoration-white/30;
-    @apply transition-colors duration-300 ease-in-out;
-  }
-  article a:hover {
-    @apply text-black dark:text-white;
-    @apply decoration-black/25 dark:decoration-white/50;
-  }
-}
-
-.animate {
-  @apply opacity-0 translate-y-3;
-  @apply transition-all duration-700 ease-out;
-}
-
-.animate.show {
-  @apply opacity-100 translate-y-0;
-}
-
-html #back-to-top {
-  @apply opacity-0 pointer-events-none;
-}
-
-html.scrolled #back-to-top {
-  @apply opacity-100 pointer-events-auto;
+@media (prefers-reduced-motion: no-preference) {
+  html:focus-within { scroll-behavior: smooth; }
+  main { animation: enter 180ms ease-out; }
+  @keyframes enter { from { opacity: 0; transform: translateY(4px); } }
 }

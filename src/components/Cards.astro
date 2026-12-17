@@ -1,0 +1,17 @@
+---
+import { href, type Article } from "@lib/content";
+interface Props { entries: Article[] }
+---
+<ul class="divide-y divide-stone-500/20">
+  {Astro.props.entries.map(entry => (
+    <li>
+      <a class="card group flex items-center gap-4 py-4" href={href(entry)}>
+        <div class="min-w-0 flex-1">
+          <div class="font-semibold">{entry.data.title}</div>
+          <p class="muted mt-1 line-clamp-2 text-sm leading-6">{entry.data.description}</p>
+        </div>
+        <span aria-hidden="true" class="muted transition-transform group-hover:translate-x-1">→</span>
+      </a>
+    </li>
+  ))}
+</ul>
