@@ -6,7 +6,8 @@ const choices = [
   ["width", "宽度", "normal", { narrow: "窄", normal: "中", wide: "宽" }],
   ["align", "居中", "auto", { auto: "自动", viewport: "网页", left: "左侧栏" }],
   ["font", "正文", "kai", { kai: "文楷", serif: "宋体", sans: "黑体" }],
-  ["accent", "主题色", "teal", { teal: "青绿", blue: "靛蓝", rose: "玫瑰" }],
+  ["theme", "外观", "system", { light: "浅色", dark: "深色", system: "系统" }],
+  ["palette", "配色", "catppuccin", { catppuccin: "Catppuccin", gruvbox: "Gruvbox", tokyo: "Tokyo Night", dracula: "Dracula" }],
   ["background", "背景", "auto", {
     auto: "自动", plain: "纯色", dots: "点阵", grid: "网格",
     glow: "柔光", paper: "纸张", contour: "等高线", mixed: "混合",
@@ -15,10 +16,10 @@ const choices = [
 ---
 <button popovertarget="preferences" aria-label="阅读设置" class="control icon font-serif">Aa</button>
 <form id="preferences" popover="auto" class="space-y-3 p-5 text-sm shadow-lg">
-  {choices.map(([key, title, initial, options]) => (article || key === "accent" || key === "background") && (
+  {choices.map(([key, title, initial, options]) => (article || ["theme", "palette", "background"].includes(key)) && (
     <fieldset class:list={[key === "align" && "max-[1200px]:hidden"]}>
       <legend class="float-left w-14 py-2">{title}</legend>
-      <div class:list={["grid gap-1", key === "background" ? "grid-cols-4" : "grid-cols-3"]}>
+      <div class:list={["grid gap-1", key === "palette" ? "grid-cols-2" : key === "background" ? "grid-cols-4" : "grid-cols-3"]}>
         {Object.entries(options).map(([value, label]) => (
           <label class="control">
             <input class="sr-only" type="radio" name={key} value={value} checked={value === initial} />{label}
@@ -30,28 +31,5 @@ const choices = [
   <label class="flex items-center gap-4 py-2">背景强度
     <input class="min-w-0 flex-1" type="range" name="strength" min="0" max="1" step="0.05" />
   </label>
-  {article && <label class="flex cursor-pointer items-center justify-between border-t border-stone-500/15 pt-3">专注阅读<input type="checkbox" role="switch" name="focus" /></label>}
+  {article && <label class="flex cursor-pointer items-center justify-between border-t border-(--edge) pt-3">专注阅读<input type="checkbox" role="switch" name="focus" /></label>}
 </form>
-<script>
-  document.addEventListener("astro:page-load", () => {
-    const form = document.querySelector<HTMLFormElement>("#preferences")!;
-    const root = document.documentElement;
-    const reader = document.querySelector<HTMLElement>(".reader");
-    for (const input of form.querySelectorAll("input")) {
-      if (input.type === "checkbox") input.checked = reader?.dataset.focus === "true";
-      else if (input.type === "range") input.value = root.style.getPropertyValue("--strength");
-      else input.checked = root.dataset[input.name] ? input.value === root.dataset[input.name] : input.defaultChecked;
-    }
-    form.oninput = ({ target }) => {
-      if (!(target instanceof HTMLInputElement)) return;
-      if (target.type === "checkbox" && reader) {
-        reader.dataset.focus = String(target.checked);
-        return;
-      }
-      if (target.type === "range") root.style.setProperty("--strength", target.value);
-      else root.dataset[target.name] = target.value;
-      if (target.name === "align") document.dispatchEvent(new Event("reader:align"));
-      localStorage.setItem("reader:" + target.name, target.value);
-    };
-  });
-</script>

@@ -29,7 +29,8 @@ html[data-background=contour] body::before {
 }
 html[data-background=paper] body::before,
 html:is(:not([data-background]),[data-background=auto]) body:has([data-category="/categories/life"])::before {
-  background: repeating-linear-gradient(7deg, #a37b4214 0 1px, transparent 1px 4px), #dba95526;
+  background: repeating-linear-gradient(7deg, color-mix(in srgb, var(--amber) 5%, transparent) 0 1px, transparent 1px 4px),
+    color-mix(in srgb, var(--amber) 6%, transparent);
   mask-image: none;
 }
 @media (max-width: 760px) {

@@ -11,9 +11,17 @@ import "remark-github-blockquote-alert/alert.css";
   article .code::before, article .code button {
     position: absolute; top: .5rem; padding: .1rem .6rem; font: .8rem/1.6 var(--font-sans);
   }
-  article .code::before { content: attr(data-lang); left: .5rem; color: #b4bbc3; }
-  article .code button { right: .5rem; color: white; background: #ffffff18; min-height: 1.85rem; }
-  article .code button:hover { background: #ffffff30; }
+  article pre.astro-code { background: var(--surface) !important; color: var(--text) !important; border: 1px solid var(--edge); }
+  article .code::before { content: attr(data-lang); left: .5rem; color: var(--muted); }
+  article .code button { right: .5rem; color: var(--accent); background: var(--tint); min-height: 1.85rem; }
+  article .code button:hover { background: var(--selected); }
+  article .markdown-alert {
+    --color-accent-fg: var(--blue); --color-accent-emphasis: var(--blue);
+    --color-success-fg: var(--green); --color-success-emphasis: var(--green);
+    --color-attention-fg: var(--amber); --color-attention-emphasis: var(--amber);
+    --color-danger-fg: var(--red); --color-danger-emphasis: var(--red);
+    --color-done-fg: var(--accent); --color-done-emphasis: var(--accent);
+  }
   article :is(h1,h2,h3,h4,h5,h6) { position: relative; }
   article .heading-anchor { position: absolute; right: 100%; top: 0; width: 1.5rem; color: var(--accent); font-weight: 400; font-size: 1rem; line-height: 1.8; }
   article .heading-anchor::before { content: "#"; }
@@ -71,7 +79,7 @@ import "remark-github-blockquote-alert/alert.css";
       if (reading.codeCopy) box.append(copyButton("复制代码", () => pre.textContent ?? ""));
     }
     if (reading.imageZoom) {
-      const images = zoom("article[data-post] img:not(a img)", { margin: 24, background: "light-dark(#fafafaf5, #0c0a09f5)" });
+      const images = zoom("article[data-post] img:not(a img)", { margin: 24, background: "var(--base)" });
       document.addEventListener("astro:before-swap", () => images.detach(), { once: true });
     }
   });

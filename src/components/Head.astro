@@ -7,6 +7,7 @@ import "@fontsource/lora/400.css";
 import "@fontsource/lora/600.css";
 import { ClientRouter } from "astro:transitions";
 import { siteName } from "@consts";
+import { paletteCSS } from "../lib/palettes.mjs";
 interface Props { title: string; description: string }
 const title = Astro.props.title + " | " + siteName;
 const { description } = Astro.props;
@@ -26,37 +27,62 @@ const social = { title, description, url: Astro.url, image: new URL("/nano.png",
   <meta property={"og:" + key} content={String(value)} />
   <meta property={"twitter:" + key} content={String(value)} />
 ))}
+<style is:inline set:html={paletteCSS}></style>
 <ClientRouter />
 <script is:inline>
   (() => {
     const system = matchMedia("(prefers-color-scheme: dark)");
+    const root = document.documentElement;
     function applyTheme() {
       const theme = localStorage.theme || "system";
       const dark = theme === "dark" || (theme === "system" && system.matches);
-      document.documentElement.classList.toggle("dark", dark);
-      document.documentElement.dataset.pfTheme = dark ? "dark" : "light";
+      root.classList.toggle("dark", dark);
+      root.dataset.pfTheme = dark ? "dark" : "light";
       document.querySelectorAll("[data-theme]").forEach(button => {
         button.setAttribute("aria-pressed", String(button.dataset.theme === theme));
       });
+      const choices = document.querySelectorAll("#preferences [name=theme]");
+      for (const input of choices) input.checked = input.value === theme;
     }
-    function applyPreferences() {
+    function restore() {
       applyTheme();
-      for (const key of ["size", "width", "accent", "font", "background", "align"]) {
+      for (const key of ["size", "width", "palette", "font", "background", "align"]) {
         const value = localStorage["reader:" + key];
-        if (value) document.documentElement.dataset[key] = value;
+        if (value) root.dataset[key] = value;
       }
-      document.documentElement.style.setProperty("--strength", localStorage["reader:strength"] ?? "0.55");
+      root.style.setProperty("--strength", localStorage["reader:strength"] ?? "0.55");
+      const reader = document.querySelector(".reader");
+      for (const input of document.querySelectorAll("#preferences input")) {
+        if (input.name === "focus") input.checked = reader?.dataset.focus === "true";
+        else if (input.name === "strength") input.value = root.style.getPropertyValue("--strength");
+        else if (input.name !== "theme") input.checked = root.dataset[input.name] ? input.value === root.dataset[input.name] : input.defaultChecked;
+      }
     }
-    applyPreferences();
-    system.addEventListener("change", applyTheme);
-    document.addEventListener("astro:after-swap", applyPreferences);
-    document.addEventListener("DOMContentLoaded", applyTheme);
+    function setTheme(value) {
+      localStorage.theme = value;
+      applyTheme();
+    }
+    // Delegation in the head also covers input before hydration and during navigation.
+    document.addEventListener("input", ({ target }) => {
+      if (!target.matches("#preferences input")) return;
+      const { name, value } = target;
+      if (name === "theme") return setTheme(value);
+      if (name === "focus") {
+        document.querySelector(".reader").dataset.focus = String(target.checked);
+        return;
+      }
+      if (name === "strength") root.style.setProperty("--strength", value);
+      else root.dataset[name] = value;
+      localStorage.setItem("reader:" + name, value);
+      if (name === "align") document.dispatchEvent(new Event("reader:align"));
+    });
     document.addEventListener("click", event => {
       const button = event.target.closest("[data-theme]");
-      if (button) {
-        localStorage.theme = button.dataset.theme;
-        applyTheme();
-      }
+      if (button) setTheme(button.dataset.theme);
     });
+    restore();
+    system.addEventListener("change", applyTheme);
+    document.addEventListener("astro:after-swap", restore);
+    document.addEventListener("DOMContentLoaded", restore);
   })();
 </script>

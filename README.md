@@ -36,6 +36,12 @@ slug: csapp-lab9
 
 宽屏下左右目录等宽留位，正文独立居中。浏览器最大化且支持 `mozInnerScreenX` 时，默认按网页在窗口中的位置补偿浏览器侧栏。其他浏览器默认按网页居中，使用左侧垂直标签栏时可在 Aa 的「居中」里选「左侧栏」。分屏时始终按网页居中。
 
+### 全站配色
+
+Aa 内的「外观」决定明暗，「配色」决定整套色板。默认 [Catppuccin Latte / Mocha](https://catppuccin.com/palette/)，另有 [Gruvbox Light / Dark](https://github.com/morhetz/gruvbox/blob/master/colors/gruvbox.vim)、[Tokyo Night Day / Night](https://github.com/folke/tokyonight.nvim/tree/main/extras/tailwindv4) 和 [Alucard / Dracula](https://github.com/dracula/dracula-theme#color-palette)。切换配色会保留背景纹理、强度和排版。
+
+`src/lib/palettes.mjs` 在构建时按语义生成颜色变量，必要时调整前景色亮度，为淡色选中背景留出对比度余量。代码使用 Shiki 的 Catppuccin 分词配色映射到同一组变量。
+
 ## 本地预览
 
 使用 Node.js 24 和 `package.json` 指定的 pnpm 版本，或运行 `nix develop` 进入开发环境。运行 `pnpm install --frozen-lockfile` 安装依赖，`pnpm dev` 预览，`pnpm lint` 和 `pnpm build` 检查并构建。

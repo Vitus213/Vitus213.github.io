@@ -42,7 +42,7 @@ article[data-post] blockquote p::before, article[data-post] blockquote p::after 
 .reader .rail nav a[data-depth="3"] { padding-left: 1.6rem; font-size: .82rem; }
 @media (max-width: 1199px) {
   .outline-nav {
-    position: sticky; top: 65px; z-index: 10; background: light-dark(#fafaf9, #0c0a09);
+    position: sticky; top: 65px; z-index: 10; background: var(--base);
     border-bottom: 1px solid var(--line);
   }
   html:has(.outline-nav) { scroll-padding-top: 154px; }

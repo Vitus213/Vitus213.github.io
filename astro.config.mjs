@@ -9,6 +9,24 @@ import remarkAlert from "remark-github-blockquote-alert";
 import pagefind from "astro-pagefind";
 import { visit } from "unist-util-visit";
 import { render } from "mermaid";
+import { flavors } from "@catppuccin/palette";
+
+// Keep one token stream for every palette, including light/dark switches.
+const tokenRoles = new Map();
+for (const [role, names] of Object.entries({
+  accent: ["mauve", "pink", "lavender"], blue: ["blue", "sky", "sapphire"],
+  green: ["green", "teal"], amber: ["yellow", "peach", "rosewater"],
+  red: ["red", "maroon", "flamingo"], muted: ["overlay2", "subtext0"],
+})) {
+  for (const name of names) tokenRoles.set(flavors.latte.colors[name].hex, role);
+}
+const syntax = {
+  tokens(lines) {
+    for (const line of lines) for (const token of line) {
+      token.color = `var(--${tokenRoles.get(token.color?.toLowerCase()) ?? "text"})`;
+    }
+  },
+};
 
 // Mermaid 13 runs in Node. Keeping SVG inside an image isolates its IDs and styles.
 function diagrams() {
@@ -27,9 +45,12 @@ function diagrams() {
 export default defineConfig({
   site: "https://vitus213.xyz",
   integrations: [mdx(), sitemap(), pagefind()],
-  markdown: { processor: unified({
-    remarkPlugins: [remarkMath, remarkAlert, diagrams],
-    rehypePlugins: [rehypeKatex],
-  }) },
+  markdown: {
+    shikiConfig: { theme: "catppuccin-latte", transformers: [syntax] },
+    processor: unified({
+      remarkPlugins: [remarkMath, remarkAlert, diagrams],
+      rehypePlugins: [rehypeKatex],
+    }),
+  },
   vite: { plugins: [tailwind()] },
 });

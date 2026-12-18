@@ -11,10 +11,10 @@
 :root {
   --radius: 9px;
   --panel-radius: 14px;
-  --surface: #fff;
-  --edge: color-mix(in srgb, currentColor 14%, transparent);
-  --tint: color-mix(in srgb, var(--accent) 10%, transparent);
-  --selected: color-mix(in srgb, var(--accent) 17%, transparent);
+  --surface: color-mix(in srgb, var(--text) 3%, var(--base));
+  --edge: color-mix(in srgb, var(--text) 20%, var(--base));
+  --tint: color-mix(in srgb, var(--accent) 6%, var(--base));
+  --selected: color-mix(in srgb, var(--accent) 12%, var(--base));
   --page-width: 1440px;
   --article-width: 800px;
   --rail-width: 220px;
@@ -22,10 +22,7 @@
   --gutter: clamp(24px, 3vw, 48px);
   --font-size: 17px;
   --reading-font: "Source Serif 4", Lora, "LXGW WenKai Screen", "LXGW WenKai", Kaiti SC, KaiTi, var(--font-serif);
-  --accent: light-dark(#087568, #5eead4);
 }
-html[data-accent=blue] { --accent: light-dark(#4149b1, #a5b4fc); }
-html[data-accent=rose] { --accent: light-dark(#ae244c, #fda4af); }
 html[data-font=serif] { --reading-font: var(--font-serif); }
 html[data-font=sans] { --reading-font: var(--font-sans); }
 html[data-size=small] { --font-size: 15px; }
@@ -34,9 +31,10 @@ html[data-width=narrow] { --article-width: 680px; }
 html[data-width=wide] { --article-width: 960px; }
 html { color-scheme: light; scroll-padding-top: 7.5rem; scrollbar-gutter: stable both-edges; accent-color: var(--accent); }
 button, summary { cursor: pointer; }
-html.dark { color-scheme: dark; --surface: #1c1917; }
-body { @apply bg-stone-50 text-stone-900 antialiased dark:bg-stone-950 dark:text-stone-100; }
-header { @apply bg-stone-50/90 dark:bg-stone-950/90; }
+html.dark { color-scheme: dark; }
+body { @apply antialiased; background: var(--base); color: var(--text); }
+header { background: color-mix(in srgb, var(--base) 92%, transparent); }
+::selection { background: var(--accent); color: var(--base); }
 .wrap, .bar { width: 100%; max-width: 1000px; margin-inline: auto; padding-inline: var(--gutter); }
 .bar { padding-block: 14px; }
 body:has(.reading-page) .bar { max-width: var(--page-width); }
@@ -46,28 +44,27 @@ body:has(.reading-page) .bar { max-width: var(--page-width); }
   overflow-y: auto; overscroll-behavior: contain;
 }
 body:not(:has(.reading-page)) #preferences { right: max(12px, (100% - 1000px) / 2 + var(--gutter)); }
-#preferences { background: var(--surface); border: 1px solid var(--edge); border-radius: var(--panel-radius); }
+#preferences { background: var(--surface); color: var(--text); border: 1px solid var(--edge); border-radius: var(--panel-radius); }
 #preferences label.control { padding-inline: 0; }
 input[role=switch] {
   appearance: none; width: 2.5rem; padding: 3px; cursor: pointer;
-  border-radius: 2rem; background: color-mix(in srgb, currentColor 35%, transparent);
+  border-radius: 2rem; background: var(--muted);
 }
-input[role=switch]::before { content: ""; display: block; width: 1rem; height: 1rem; background: white; border-radius: 50%; }
-input[role=switch]:checked { background: light-dark(var(--accent), color-mix(in srgb, var(--accent) 65%, black)); }
+input[role=switch]::before { content: ""; display: block; width: 1rem; height: 1rem; background: var(--base); border-radius: 50%; }
+input[role=switch]:checked { background: var(--accent); }
 input[role=switch]:checked::before { margin-left: auto; }
-.muted, header nav { @apply text-stone-600 dark:text-stone-400; }
+.muted, header nav { color: var(--muted); }
 main > section { @apply mt-10 sm:mt-14; }
 main > h1, .paper > h1 { @apply text-3xl leading-tight font-semibold tracking-tight text-balance; }
 section > h2, section > div > h2 { @apply text-xl font-semibold tracking-tight; }
 main > h1 + ul { @apply mt-6; }
-a { @apply underline-offset-4 transition-colors; }
+a { @apply underline-offset-4; }
 main a:not(.card,.control), a:hover { color: var(--accent); }
 a:where(:not(.card,.control,.rail a,.meta a,.adjacent a)):hover { text-decoration: underline; }
 :focus-visible, .control:has(:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
 
 .control, .rail summary, .meta a, .adjacent a, .heading-anchor, .rail nav a {
   border-radius: var(--radius); cursor: pointer;
-  transition: background-color .15s, color .15s, border-color .15s;
 }
 .control, .meta a, .adjacent a {
   display: inline-flex; align-items: center; justify-content: center;
@@ -84,7 +81,6 @@ a:where(:not(.card,.control,.rail a,.meta a,.adjacent a)):hover { text-decoratio
 .card {
   border-radius: var(--panel-radius); border: 1px solid var(--edge); padding: 1rem 1.25rem;
   background: color-mix(in srgb, var(--surface) 55%, transparent); overflow-wrap: anywhere;
-  transition: background-color .15s, border-color .15s;
 }
 @media (max-width: 639px) {
   .bar { padding-block: 8px; row-gap: 5px; }
@@ -92,12 +88,22 @@ a:where(:not(.card,.control,.rail a,.meta a,.adjacent a)):hover { text-decoratio
   .bar nav { justify-content: space-between; }
   .control { padding-inline: .55rem; }
 }
-@media (prefers-reduced-motion: reduce) {
-  .control, .card, a, button, summary { transition: none; }
-}
 
 article {
-  @apply prose prose-stone dark:prose-invert max-w-none leading-8;
+  @apply prose max-w-none leading-8;
+  --tw-prose-body: var(--text);
+  --tw-prose-headings: var(--text);
+  --tw-prose-bold: var(--text);
+  --tw-prose-links: var(--accent);
+  --tw-prose-code: var(--accent);
+  --tw-prose-quotes: var(--text);
+  --tw-prose-quote-borders: var(--accent);
+  --tw-prose-bullets: var(--muted);
+  --tw-prose-counters: var(--muted);
+  --tw-prose-captions: var(--muted);
+  --tw-prose-hr: var(--edge);
+  --tw-prose-th-borders: var(--edge);
+  --tw-prose-td-borders: var(--edge);
   @apply prose-headings:font-semibold prose-img:mx-auto;
   font-family: var(--reading-font);
   @apply prose-pre:overflow-x-auto prose-a:underline-offset-4;
