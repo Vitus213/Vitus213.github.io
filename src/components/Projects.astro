@@ -1,0 +1,36 @@
+---
+import { href, published } from "@lib/content";
+import Mark from "./Mark.astro";
+interface Props { featured?: boolean }
+const { featured } = Astro.props;
+const projects = (await published("projects")).filter(entry => entry.collection === "projects")
+  .sort((a,b) => (a.data.order ?? Infinity) - (b.data.order ?? Infinity));
+const groups = Object.entries(Object.groupBy(projects.filter(p => !featured || p.data.order != null),
+  p => featured ? "" : p.data.category)).map(([name, entries]) => ({
+  name, entries: entries!, id: name.toLowerCase().replace(/[^a-z]+/g, "-"),
+}));
+---
+{!featured && <nav class="flex flex-wrap gap-2 text-sm" aria-label="Project categories">
+  {groups.map(group => <a class="control bg-(--tint)" href={"#" + group.id}>{group.name}</a>)}
+</nav>}
+{groups.map(group => <div>
+  {group.name && <h2 id={group.id} class="mt-12 text-xl font-semibold">{group.name}</h2>}
+  <ul class:list={["mt-4 grid gap-4", featured ? "md:grid-cols-3" : "md:grid-cols-2"]}>
+    {group.entries.map(entry => {
+      const p = entry.data;
+      return <li class="card project relative flex flex-col gap-3">
+        <div class="flex items-center justify-between gap-3">
+          <Mark icon={p.icon} /><span class="muted text-sm">{p.role}</span>
+        </div>
+        <h3 class="text-lg font-semibold"><a class="after:absolute after:inset-0" href={href(entry)}>{p.title} →</a></h3>
+        <p>{p.summary}</p>
+        {!featured && <p class="muted text-sm"><strong>My work · </strong>{p.description}</p>}
+        <div class="mt-auto flex flex-wrap gap-x-3 text-sm text-(--accent)">{p.tags?.map(tag => <span>{tag}</span>)}</div>
+        {!featured && <div class="flex flex-wrap gap-4 text-sm">
+          <a class="relative" href={p.repoURL}>GitHub ↗</a>
+          {p.pull && <a class="relative" href={p.repoURL + "/pull/" + p.pull}>My contribution · #{p.pull} ↗</a>}
+        </div>}
+      </li>;
+    })}
+  </ul>
+</div>)}

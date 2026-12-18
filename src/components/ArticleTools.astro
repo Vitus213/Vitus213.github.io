@@ -1,5 +1,4 @@
 ---
-import "katex/dist/katex.min.css";
 import "remark-github-blockquote-alert/alert.css";
 ---
 <style is:global>
@@ -43,18 +42,18 @@ import "remark-github-blockquote-alert/alert.css";
     const button = document.createElement("button");
     button.setAttribute("aria-label", label);
     button.className = anchor ? "heading-anchor" : "control code-copy";
-    button.textContent = anchor ? "" : "复制";
+    button.textContent = anchor ? "" : "Copy";
     button.onclick = async () => {
       try {
         await navigator.clipboard.writeText(text());
         if (anchor) button.dataset.status = "✓";
-        else button.textContent = "已复制";
+        else button.textContent = "Copied";
       } catch {
-        window.prompt("请手动复制", text());
+        window.prompt("Copy manually", text());
       }
       setTimeout(() => {
         delete button.dataset.status;
-        if (!anchor) button.textContent = "复制";
+        if (!anchor) button.textContent = "Copy";
       }, 1500);
     };
     return button;
@@ -64,7 +63,7 @@ import "remark-github-blockquote-alert/alert.css";
     const article = document.querySelector("article[data-post]");
     if (!article) return;
     for (const heading of article.querySelectorAll(":is(h1,h2,h3,h4,h5,h6)[id]")) {
-      heading.append(copyButton("复制标题链接", () => {
+      heading.append(copyButton("Copy heading link", () => {
         const url = new URL(location.href);
         url.hash = heading.id;
         return url.href;
@@ -76,11 +75,12 @@ import "remark-github-blockquote-alert/alert.css";
       box.dataset.lang = pre.dataset.language || "text";
       pre.replaceWith(box);
       box.append(pre);
-      if (reading.codeCopy) box.append(copyButton("复制代码", () => pre.textContent ?? ""));
+      if (reading.codeCopy) box.append(copyButton("Copy code", () => pre.textContent ?? ""));
     }
-    if (reading.imageZoom) {
-      const images = zoom("article[data-post] img:not(a img)", { margin: 24, background: "var(--base)" });
-      document.addEventListener("astro:before-swap", () => images.detach(), { once: true });
-    }
+    if (!reading.imageZoom) return;
+    const targets = article.querySelectorAll<HTMLImageElement>("img:not(a img)");
+    if (!targets.length) return;
+    const images = zoom(targets, { margin: 24, background: "var(--base)" });
+    document.addEventListener("astro:before-swap", () => images.detach(), { once: true });
   });
 </script>

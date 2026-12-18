@@ -1,6 +1,7 @@
 ---
 import PageLayout from "@layouts/PageLayout.astro";
 import Cards from "@components/Cards.astro";
+import Projects from "@components/Projects.astro";
 import Browse from "@components/Browse.astro";
 import Experience from "@components/Experience.astro";
 import { sections } from "@consts";
@@ -23,6 +24,11 @@ const years = Object.groupBy(posts, post => post.data.date.getFullYear());
       <Cards entries={years[Number(year)]!} />
     </section>
   ))}
-  {section === "projects" && <Cards entries={await published(section)} />}
-  {(section === "work" || section === "education") && <Experience section={section} />}
+  {(section === "projects" || section === "work") && <p class="muted mt-3 mb-6">{meta.description}</p>}
+  {section === "projects" && <Projects />}
+  {section === "work" && <>
+    <a class="control bg-(--selected) text-sm" href="/resume.pdf" download>Download resume (PDF) ↓</a>
+    <Experience section="work" />
+  </>}
+  {(section === "work" || section === "education") && <Experience section="education" />}
 </PageLayout>

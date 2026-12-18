@@ -2,24 +2,24 @@
 interface Props { article?: boolean }
 const { article } = Astro.props;
 const choices = [
-  ["size", "字号", "normal", { small: "小", normal: "中", large: "大" }],
-  ["width", "宽度", "normal", { narrow: "窄", normal: "中", wide: "宽" }],
-  ["align", "居中", "auto", { auto: "自动", viewport: "网页", left: "左侧栏" }],
-  ["font", "正文", "kai", { kai: "文楷", serif: "宋体", sans: "黑体" }],
-  ["theme", "外观", "system", { light: "浅色", dark: "深色", system: "系统" }],
-  ["palette", "配色", "catppuccin", { catppuccin: "Catppuccin", gruvbox: "Gruvbox", tokyo: "Tokyo Night", dracula: "Dracula" }],
-  ["background", "背景", "auto", {
-    auto: "自动", plain: "纯色", dots: "点阵", grid: "网格",
-    glow: "柔光", paper: "纸张", contour: "等高线", mixed: "混合",
+  ["size", "Size", "normal", { small: "Small", normal: "Default", large: "Large" }],
+  ["width", "Width", "normal", { narrow: "Narrow", normal: "Default", wide: "Wide" }],
+  ["align", "Center", "auto", { auto: "Auto", viewport: "Page", left: "Left bar" }],
+  ["font", "Font", "kai", { kai: "WenKai", serif: "Serif", sans: "Sans" }],
+  ["theme", "Mode", "system", { light: "Light", dark: "Dark", system: "System" }],
+  ["palette", "Palette", "catppuccin", { catppuccin: "Catppuccin", gruvbox: "Gruvbox", tokyo: "Tokyo Night", dracula: "Dracula" }],
+  ["background", "Texture", "auto", {
+    auto: "Auto", plain: "Plain", dots: "Dots", grid: "Grid",
+    glow: "Glow", paper: "Paper", contour: "Contour", mixed: "Mixed",
   }],
 ] as const;
 ---
-<button popovertarget="preferences" aria-label="阅读设置" class="control icon font-serif">Aa</button>
+<button popovertarget="preferences" aria-label="Reading settings" class="control icon font-serif">Aa</button>
 <form id="preferences" popover="auto" class="space-y-3 p-5 text-sm shadow-lg">
   {choices.map(([key, title, initial, options]) => (article || ["theme", "palette", "background"].includes(key)) && (
     <fieldset class:list={[key === "align" && "max-[1200px]:hidden"]}>
-      <legend class="float-left w-14 py-2">{title}</legend>
-      <div class:list={["grid gap-1", key === "palette" ? "grid-cols-2" : key === "background" ? "grid-cols-4" : "grid-cols-3"]}>
+      <legend class="float-left w-16 py-2">{title}</legend>
+      <div class:list={["grid gap-1", key === "palette" ? "grid-cols-2" : key === "background" ? "grid-cols-4 max-sm:grid-cols-2" : "grid-cols-3"]}>
         {Object.entries(options).map(([value, label]) => (
           <label class="control">
             <input class="sr-only" type="radio" name={key} value={value} checked={value === initial} />{label}
@@ -28,8 +28,8 @@ const choices = [
       </div>
     </fieldset>
   ))}
-  <label class="flex items-center gap-4 py-2">背景强度
+  <label class="flex items-center gap-4 py-2">Intensity
     <input class="min-w-0 flex-1" type="range" name="strength" min="0" max="1" step="0.05" />
   </label>
-  {article && <label class="flex cursor-pointer items-center justify-between border-t border-(--edge) pt-3">专注阅读<input type="checkbox" role="switch" name="focus" /></label>}
+  {article && <label class="flex cursor-pointer items-center justify-between border-t border-(--edge) pt-3">Focus mode<input type="checkbox" role="switch" name="focus" /></label>}
 </form>

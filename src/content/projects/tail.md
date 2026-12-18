@@ -1,34 +1,16 @@
 ---
-title: "TaiL"
-description: "专为 Hyprland/Wayland 设计的窗口使用时间追踪工具"
-date: "Jan 16 2025"
-repoURL: "https://github.com/vitus213/tail"
+title: TaiL
+description: Tracked active window time on niri and built a native Wayland dashboard backed by ActivityWatch.
+category: Personal & Learning
+role: Creator
+summary: A local dashboard for understanding time spent in desktop apps.
+date: 2025-01-16
+updated: 2026-12-16
+repoURL: https://github.com/Vitus213/TaiL
+icon: tail.svg
+tags: [Rust, Wayland, ActivityWatch]
 ---
 
-专为 Hyprland/Wayland 设计的窗口使用时间追踪工具，参考 Windows 下 Tai 软件和 ActivityWatch 的设计理念。
+A window can stay focused long after someone leaves the keyboard. TaiL records focus changes and idle periods separately so the dashboard can distinguish those cases.
 
-## 功能特性
-
-- **自动窗口追踪** - 通过 Hyprland IPC 实时监听窗口活动
-- **可视化统计** - 原生 GUI 界面展示使用数据
-- **AFK 检测** - 自动检测空闲时间
-- **目标限制** - 设置应用使用时长限制和提醒
-- **多维度统计** - 按小时/天/周/月查看时间分布
-
-## 技术栈
-
-| 类别 | 技术 |
-|------|------|
-| 语言 | Rust 1.84+ |
-| 运行时 | Tokio |
-| 数据库 | SQLite |
-| GUI | egui/eframe |
-
-## 项目结构
-
-- `tail-core` - 核心数据模型和数据库
-- `tail-hyprland` - Hyprland IPC 客户端
-- `tail-afk` - AFK 检测模块
-- `tail-gui` - egui 界面
-- `tail-service` - 后台服务
-- `tail-app` - 应用入口
+I originally built TaiL for Hyprland. The current version subscribes to niri window events, receives Wayland idle notifications, and stores the results in ActivityWatch. The native dashboard draws the timeline in Rust with tiny-skia.

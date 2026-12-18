@@ -8,23 +8,31 @@ const article = z.object({
   updated: z.coerce.date().optional(), draft: z.boolean().default(false),
   dayOrder: z.number().int().default(0),
   order: z.number().optional(),
+  project: z.string().optional(),
   toc: z.boolean().optional(),
   layoutMode: z.enum(["auto", "reading"]).default("auto"),
   tags: z.array(z.string()).optional(), category: z.string().optional(),
 });
 const period = z.object({
-  dateStart: z.coerce.date(), dateEnd: z.union([z.coerce.date(), z.string()]),
+  icon: z.string(),
+  dateStart: z.coerce.date(),
+  dateEnd: z.union([z.date(), z.iso.date().pipe(z.coerce.date()), z.string()]),
 });
 
 export const collections = {
   blog: defineCollection({ loader: files("./content"), schema: article }),
   projects: defineCollection({
     loader: files("./src/content/projects"),
-    schema: article.extend({ demoURL: z.string().optional(), repoURL: z.string().optional() }),
+    schema: article.extend({
+      category: z.enum(["Systems & Infrastructure", "AI & Developer Tools", "Personal & Learning"]),
+      role: z.enum(["Contributor", "Creator", "Coursework"]),
+      summary: z.string(), pull: z.number().int().positive().optional(),
+      icon: z.string(), demoURL: z.string().optional(), repoURL: z.url(),
+    }),
   }),
   work: defineCollection({
     loader: files("./src/content/work"),
-    schema: period.extend({ company: z.string(), role: z.string() }),
+    schema: period.extend({ company: z.string(), role: z.string(), category: z.string(), project: z.string().optional() }),
   }),
   education: defineCollection({
     loader: files("./src/content/education"),

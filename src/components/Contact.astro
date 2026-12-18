@@ -1,0 +1,8 @@
+---
+import { email, profile } from "@consts";
+---
+<div class="mt-5 flex flex-wrap gap-2 text-sm font-semibold">
+  <a class="control bg-(--selected) text-(--accent)" href={profile.github}>GitHub ↗</a>
+  <a class="control border border-(--edge)" href="/resume.pdf" download>Resume ↓</a>
+  <a class="control border border-(--edge)" href={"mailto:" + email}>Email ↗</a>
+</div>

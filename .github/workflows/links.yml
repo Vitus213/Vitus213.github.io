@@ -1,0 +1,20 @@
+name: External links
+on:
+  schedule:
+    - cron: '23 3 * * 1'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  links:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - run: npx --yes pnpm@10.34.10 install --frozen-lockfile && npm run build
+      - uses: lycheeverse/lychee-action@v2.9.0
+        with:
+          args: --root-dir '${{ github.workspace }}/dist' --scheme https --scheme http --max-concurrency 5 --max-retries 2 --exclude '^https://vitus213[.]github[.]io/' 'dist/**/*.html'
+          fail: true

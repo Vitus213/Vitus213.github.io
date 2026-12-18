@@ -1,18 +1,19 @@
 ---
 title: "faas-rs"
-description: "FaaS 平台多租户认证系统"
+description: Added tenant authentication and function access checks to a Rust serverless platform.
+category: Systems & Infrastructure
+role: Contributor
+summary: A multi-tenant platform for running serverless functions.
+pull: 109
+icon: faas-rs.webp
+tags: [Rust, Actix Web, PostgreSQL]
 date: "Apr 25 2025"
 repoURL: "https://github.com/faas-rs/faasd-in-rust"
 ---
 
-为轻量级 FaaS 平台实现完整的多租户认证系统（2000+ 行 Rust），支持用户注册、登录和函数访问控制。
+I implemented registration, login, and access checks for a multi-tenant function service.
 
-**核心特性：**
-
-- **JWT 认证**：基于 Actix-web 中间件实现 JWT (HS256) Bearer Token 认证，拦截并验证受保护路由的请求
-
-- **安全密码哈希**：使用 Argon2id（密码哈希竞赛冠军算法）加盐哈希存储密码，防止彩虹表和 GPU 暴力破解攻击
-
-- **数据库层**：PostgreSQL + Diesel (diesel-async) + bb8 异步连接池设计 DAO 层，标准化 CRUD 和类型安全查询
-
-- **错误处理**：使用 thiserror 实现错误类型体系，ResponseError trait 统一错误响应；编写单元和集成测试覆盖核心流程
+- Stored salted password hashes with Argon2id and issued signed JWTs after login.
+- Checked bearer tokens in Actix Web middleware before protected function requests reached their handlers.
+- Used asynchronous Diesel queries and a bb8 connection pool for PostgreSQL.
+- Mapped authentication failures to HTTP responses and covered core flows with unit and integration tests.

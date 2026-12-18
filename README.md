@@ -42,6 +42,14 @@ Aa 内的「外观」决定明暗，「配色」决定整套色板。默认 [Cat
 
 `src/lib/palettes.mjs` 在构建时按语义生成颜色变量，必要时调整前景色亮度，为淡色选中背景留出对比度余量。代码使用 Shiki 的 Catppuccin 分词配色映射到同一组变量。
 
+## 个人资料与订阅
+
+在 `src/consts.ts` 维护公开资料。`src/content/projects/` 的 `role` 标明参与身份，`summary` 写项目用途，`description` 写个人贡献。设置 `order` 选入首页，`pull` 填代表性 PR 编号。经历和文章里的 `project` 填项目文件名（不含 `.md`），对应项目页会显示关联内容。
+
+`src/content/work/` 和 `src/content/education/` 同时生成经历页和 `/resume.pdf`。只填写适合公开的信息。首页的实习摘要、完整时间轴和 PDF 在下次构建时一起更新，无需上传私有简历。
+
+全站订阅位于 `/rss.xml`。每个分类页有独立 RSS，例如 `/categories/engineering/rss.xml`。中文长文按实际使用的字符加载站内托管的霞鹜文楷分片。
+
 ## 本地预览
 
 使用 Node.js 24 和 `package.json` 指定的 pnpm 版本，或运行 `nix develop` 进入开发环境。运行 `pnpm install --frozen-lockfile` 安装依赖，`pnpm dev` 预览，`pnpm lint` 和 `pnpm build` 检查并构建。

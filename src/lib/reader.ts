@@ -45,7 +45,14 @@ document.addEventListener("astro:page-load", () => {
     const rect = article!.getBoundingClientRect();
     const fraction = Math.max(0, Math.min(1, (innerHeight - rect.top) / rect.height));
     if (progress) progress.style.transform = "scaleX(" + fraction + ")";
-    const next = headings.findLastIndex(h => h.getBoundingClientRect().top <= anchorTop);
+    // Headings follow document order. Find the first one below the sticky controls.
+    let lo = 0, hi = headings.length;
+    while (lo < hi) {
+      const mid = (lo + hi) >>> 1;
+      if (headings[mid].getBoundingClientRect().top <= anchorTop) lo = mid + 1;
+      else hi = mid;
+    }
+    const next = lo - 1;
     if (active === next) return;
     links[active]?.removeAttribute("aria-current");
     active = next;
@@ -65,6 +72,7 @@ document.addEventListener("astro:page-load", () => {
   window.addEventListener("scroll", update, { passive: true, signal });
   const observer = new ResizeObserver(resize);
   observer.observe(article);
+  observer.observe(document.querySelector("header")!);
   window.addEventListener("pagehide", save, { signal });
   document.addEventListener("astro:before-swap", () => {
     save();

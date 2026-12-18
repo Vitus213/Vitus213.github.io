@@ -1,23 +1,39 @@
 ---
-import { getCollection, render } from "astro:content";
+import { render } from "astro:content";
+import { experience } from "@lib/experience";
+import Mark from "./Mark.astro";
 interface Props { section: "work" | "education"; preview?: boolean }
 const { section, preview } = Astro.props;
-const entries = (await getCollection(section))
-  .sort((a, b) => b.data.dateStart.getTime() - a.data.dateStart.getTime());
-const month = (date: Date | string) => typeof date === "string" ? date :
-  date.toLocaleString("en-US", { month: "short", year: "numeric" });
+const groups = await experience(section);
 ---
-<ul class="space-y-8 pt-4">
-  {entries.slice(0, preview ? 3 : undefined).map(async entry => {
-    const data = entry.data;
-    const Content = preview && section === "work" ? null : (await render(entry)).Content;
-    return (
-      <li>
-        <div class="muted text-sm">{month(data.dateStart)} – {month(data.dateEnd)}</div>
-        <h3 class="mt-1 font-semibold">{"company" in data ? data.company : data.institution}</h3>
-        <p class="muted text-sm">{"role" in data ? data.role : data.degree}</p>
-        {Content && <article class="mt-4"><Content /></article>}
-      </li>
-    );
-  })}
-</ul>
+{Object.entries(groups).map(([title, items]) => (!preview || title === "Internships") && (
+  <section class={preview ? "mt-4" : "mt-12"}>
+    {!preview && <h2 class="mb-6">{title}</h2>}
+    <ol class:list={[preview ? "grid gap-4" : "timeline"]}>
+      {items!.map(async ({ entry, period, name, role }) => {
+        const Content = preview ? null : (await render(entry)).Content;
+        return <li id={entry.id} class="flex items-start gap-4">
+          <Mark icon={entry.data.icon} />
+          <div class="min-w-0 grow">
+            <div class="flex flex-wrap items-baseline justify-between gap-x-4">
+              <h3 class="font-semibold">{preview ? <a href={"/work/#" + entry.id}>{name}</a> : name}</h3>
+              <span class="muted text-sm tabular-nums">{period}</span>
+            </div>
+            <p class="muted text-sm">{role}</p>
+            {Content && <article class="mt-4 max-w-3xl"><Content /></article>}
+          </div>
+        </li>;
+      })}
+    </ol>
+  </section>
+))}
+<style>
+  .timeline li { position: relative; }
+  .timeline li:not(:last-child) { padding-bottom: 2rem; }
+  .timeline li:not(:last-child)::before {
+    content: ""; position: absolute; top: 52px; bottom: 8px; left: 21px;
+    border-left: 2px solid var(--edge);
+  }
+  .timeline article { line-height: 1.65; }
+  .timeline article :global(h2) { font-size: 1.125rem; }
+</style>

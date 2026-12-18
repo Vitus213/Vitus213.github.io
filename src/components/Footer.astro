@@ -1,5 +1,5 @@
 ---
-import { siteName } from "@consts";
+import { email, profile, siteName } from "@consts";
 const icons = {
   Light: "M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0M12 1v2m0 18v2M1 12h2m18 0h2M4 4l1.5 1.5m13 13L20 20M4 20l1.5-1.5m13-13L20 4",
   Dark: "M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79Z",
@@ -7,9 +7,12 @@ const icons = {
 };
 ---
 <footer class="wrap muted text-sm">
-  <div class="mb-6 text-right"><a class="control" href="#top">↑ 回到顶部</a></div>
+  <div class="mb-6 text-right"><a class="control" href="#top">↑ Back to top</a></div>
   <div class="flex flex-wrap items-center justify-between gap-2 border-t border-(--edge) py-5">
-    <span>© 2025 | {siteName}</span>
+    <span>© {new Date().getUTCFullYear()} {siteName}</span>
+    <nav aria-label="Contact and feeds" class="flex gap-4">
+      <a href={profile.github}>GitHub</a><a href={"mailto:" + email}>Email</a><a href="/rss.xml">RSS</a>
+    </nav>
     <div class="flex gap-1">
       {Object.entries(icons).map(([name, path]) => (
         <button data-theme={name.toLowerCase()} aria-label={name + " theme"}

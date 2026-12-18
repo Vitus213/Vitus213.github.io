@@ -42,15 +42,14 @@ article[data-post] blockquote p::before, article[data-post] blockquote p::after 
 .reader .rail nav a[data-depth="3"] { padding-left: 1.6rem; font-size: .82rem; }
 @media (max-width: 1199px) {
   .outline-nav {
-    position: sticky; top: 65px; z-index: 10; background: var(--base);
+    position: sticky; top: var(--header-offset); z-index: 10; background: var(--base);
     border-bottom: 1px solid var(--line);
   }
-  html:has(.outline-nav) { scroll-padding-top: 154px; }
+  html:has(.outline-nav) { scroll-padding-top: calc(var(--header-offset) + 60px); }
 }
 @media (max-width: 639px) {
   .reading-page { padding-top: 1.25rem; }
   .rail { border-bottom: 1px solid var(--line); }
-  .outline-nav { top: 94px; }
   .paper { padding-top: 1rem; }
   .adjacent { flex-direction: column; }
 }

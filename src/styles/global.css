@@ -2,6 +2,11 @@
 @plugin "@tailwindcss/typography";
 @custom-variant dark (&:where(.dark, .dark *));
 
+@font-face {
+  font-family: "Local WenKai";
+  src: local("LXGW WenKai Screen"), local("LXGWWenKaiScreen");
+}
+
 @theme {
   --font-sans: "Source Sans 3", Inter, "Source Han Sans SC", "Noto Sans CJK SC", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
   --font-serif: "Source Serif 4", Lora, "Source Han Serif SC", "Noto Serif CJK SC", "Songti SC", SimSun, serif;
@@ -9,19 +14,21 @@
 }
 
 :root {
-  --radius: 9px;
-  --panel-radius: 14px;
+  --radius: 8px;
+  --panel-radius: 12px;
+  --dialog-radius: 16px;
   --surface: color-mix(in srgb, var(--text) 3%, var(--base));
   --edge: color-mix(in srgb, var(--text) 20%, var(--base));
   --tint: color-mix(in srgb, var(--accent) 6%, var(--base));
   --selected: color-mix(in srgb, var(--accent) 12%, var(--base));
+  --header-offset: 65px;
   --page-width: 1440px;
   --article-width: 800px;
   --rail-width: 220px;
   --gap: 40px;
   --gutter: clamp(24px, 3vw, 48px);
   --font-size: 17px;
-  --reading-font: "Source Serif 4", Lora, "LXGW WenKai Screen", "LXGW WenKai", Kaiti SC, KaiTi, var(--font-serif);
+  --reading-font: "Source Serif 4", Lora, "Local WenKai", "LXGW WenKai Screen", "LXGW WenKai", Kaiti SC, KaiTi, var(--font-serif);
 }
 html[data-font=serif] { --reading-font: var(--font-serif); }
 html[data-font=sans] { --reading-font: var(--font-sans); }
@@ -35,16 +42,18 @@ html.dark { color-scheme: dark; }
 body { @apply antialiased; background: var(--base); color: var(--text); }
 header { background: color-mix(in srgb, var(--base) 92%, transparent); }
 ::selection { background: var(--accent); color: var(--base); }
-.wrap, .bar { width: 100%; max-width: 1000px; margin-inline: auto; padding-inline: var(--gutter); }
-.bar { padding-block: 14px; }
+body { --content-width: 1040px; }
+body:has(.project):not([data-layout=home]) { --content-width: 1100px; }
+.wrap, .bar { width: 100%; max-width: calc(var(--content-width) + 2 * var(--gutter)); margin-inline: auto; padding-inline: var(--gutter); }
+.bar { padding-block: 12px; }
 body:has(.reading-page) .bar { max-width: var(--page-width); }
 #preferences {
-  inset: 4.5rem max(12px, (100% - var(--page-width)) / 2 + var(--gutter)) auto auto;
-  margin: 0; width: min(318px, 100vw - 40px); max-height: calc(100dvh - 5.5rem);
+  inset: calc(var(--header-offset) + 6px) max(12px, (100% - var(--page-width)) / 2 + var(--gutter)) auto auto;
+  margin: 0; width: min(380px, 100vw - 40px); max-height: calc(100dvh - var(--header-offset) - 18px);
   overflow-y: auto; overscroll-behavior: contain;
 }
-body:not(:has(.reading-page)) #preferences { right: max(12px, (100% - 1000px) / 2 + var(--gutter)); }
-#preferences { background: var(--surface); color: var(--text); border: 1px solid var(--edge); border-radius: var(--panel-radius); }
+body:not(:has(.reading-page)) #preferences { right: max(12px, (100% - var(--content-width)) / 2); }
+#preferences { background: var(--surface); color: var(--text); border: 1px solid var(--edge); border-radius: var(--dialog-radius); }
 #preferences label.control { padding-inline: 0; }
 input[role=switch] {
   appearance: none; width: 2.5rem; padding: 3px; cursor: pointer;
@@ -54,8 +63,11 @@ input[role=switch]::before { content: ""; display: block; width: 1rem; height: 1
 input[role=switch]:checked { background: var(--accent); }
 input[role=switch]:checked::before { margin-left: auto; }
 .muted, header nav { color: var(--muted); }
-main > section { @apply mt-10 sm:mt-14; }
-main > h1, .paper > h1 { @apply text-3xl leading-tight font-semibold tracking-tight text-balance; }
+main > section { @apply mt-12 sm:mt-16; }
+main > h1, .paper > h1 { @apply text-[2rem] leading-tight font-semibold tracking-tight text-balance; }
+main:not(.reading-page) { font-size: 17px; }
+.project.card { padding: 1.5rem; background: var(--surface); border-color: transparent; }
+.project.card:is(:hover,:focus-within) { border-color: var(--accent); background: var(--tint); color: var(--text); }
 section > h2, section > div > h2 { @apply text-xl font-semibold tracking-tight; }
 main > h1 + ul { @apply mt-6; }
 a { @apply underline-offset-4; }
@@ -82,10 +94,15 @@ a:where(:not(.card,.control,.rail a,.meta a,.adjacent a)):hover { text-decoratio
   border-radius: var(--panel-radius); border: 1px solid var(--edge); padding: 1rem 1.25rem;
   background: color-mix(in srgb, var(--surface) 55%, transparent); overflow-wrap: anywhere;
 }
-@media (max-width: 639px) {
+@media (max-width: 767px) {
+  :root { --header-offset: 94px; }
   .bar { padding-block: 8px; row-gap: 5px; }
-  #preferences { top: 6.25rem; max-height: calc(100dvh - 7rem); }
-  .bar nav { justify-content: space-between; }
+  .bar nav { order: 5; width: 100%; justify-content: space-between; gap: 0; }
+  .bar nav .control { padding-inline: 0; }
+  body .bar nav { font-size: clamp(12px, 3.5vw, 14px); }
+}
+@media (max-width: 639px) {
+  #preferences legend { float: none; width: auto; }
   .control { padding-inline: .55rem; }
 }
 
@@ -109,6 +126,8 @@ article {
   @apply prose-pre:overflow-x-auto prose-a:underline-offset-4;
   overflow-wrap: anywhere;
 }
+article:not([data-post]) { font-family: var(--font-sans); }
+main > article:not([data-post]) { max-width: 44rem; }
 article :is(h1,h2,h3,h4,h5,h6,button) { font-family: var(--font-sans); }
 article :is(pre,code,kbd) { font-family: var(--font-mono); font-variant-ligatures: none; }
 article table { display: block; overflow-x: auto; }
@@ -117,5 +136,7 @@ article pre { overflow-wrap: normal; }
 @media (prefers-reduced-motion: no-preference) {
   html:focus-within { scroll-behavior: smooth; }
   main { animation: enter 180ms ease-out; }
+  .control, .card { transition: box-shadow 160ms ease, transform 160ms ease; }
+  .project:hover { transform: translateY(-2px); }
   @keyframes enter { from { opacity: 0; transform: translateY(4px); } }
 }

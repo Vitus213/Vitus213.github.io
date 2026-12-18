@@ -1,34 +1,38 @@
 ---
 import PageLayout from "@layouts/PageLayout.astro";
-import Cards from "@components/Cards.astro";
+import Projects from "@components/Projects.astro";
 import Experience from "@components/Experience.astro";
-import { published } from "@lib/content";
-import { homeDescription, email } from "@consts";
-
-const previews = [
-  ["blog", "Latest posts", "posts"],
-  ["projects", "Recent projects", "projects"],
-  ["work", "Work Experience", "work"],
-  ["education", "Education", null],
-] as const;
+import Contact from "@components/Contact.astro";
+import { href, published } from "@lib/content";
+import { homeDescription, profile } from "@consts";
+const posts = (await published("blog")).slice(0, 3);
 ---
 <PageLayout title="Home" description={homeDescription}>
-  <h1>Hi, I'm Vitus213 <span class="text-2xl">👋🏻</span></h1>
-  {previews.map(async ([section, title, label]) => (
-    <section>
-      <div class="flex items-baseline justify-between gap-2">
-        <h2>{title}</h2>
-        {label && <a class="control text-sm" href={"/" + section}>See all {label} →</a>}
-      </div>
-      {section === "blog" || section === "projects"
-        ? <Cards entries={(await published(section)).slice(0, 3)} />
-        : <Experience section={section} preview />}
-    </section>
-  ))}
-  <section class="space-y-4">
-    <h2>Let's Connect</h2>
-    <p class="muted">If you want to get in touch with me about something or just to say hi,
-      reach out on social media or send me an email.</p>
-    <a href="https://github.com/Vitus213" target="_blank">GitHub</a> / <a href={"mailto:" + email}>{email}</a>
+  <div class="flex items-center justify-between gap-5 max-sm:flex-col-reverse max-sm:items-start">
+    <div>
+      <h1 class="text-4xl font-semibold tracking-tight sm:text-5xl">Hi, I’m {profile.name}.</h1>
+      <p class="mt-3 text-xl font-medium text-(--accent)">{profile.headline}</p>
+      <p class="muted mt-3 max-w-lg text-lg">{homeDescription}</p>
+      <Contact />
+    </div>
+    <a href="/about/" aria-label="About Vitus" class="mr-[6%] rounded-full">
+      <img src={profile.avatar} width="160" height="160" alt="" class="size-20 rounded-full ring-8 ring-(--selected) sm:size-40" />
+    </a>
+  </div>
+  <section>
+    <div class="flex items-center justify-between"><h2>Selected projects</h2><a class="control text-sm" href="/projects/">All projects →</a></div>
+    <Projects featured />
+  </section>
+  <section>
+    <div class="flex items-center justify-between"><h2>Experience</h2><a class="control text-sm" href="/work/">Full timeline →</a></div>
+    <Experience section="work" preview />
+  </section>
+  <section>
+    <div class="flex items-center justify-between"><h2>Latest writing</h2><a class="control text-sm" href="/blog/">All posts →</a></div>
+    <ul class="mt-3 divide-y divide-(--edge)">{posts.map(post => <li>
+      <a class="flex items-baseline justify-between gap-3 py-3" href={href(post)}>
+        <span lang="zh-CN">{post.data.title}</span><time class="muted shrink-0 text-sm">{post.data.date.toISOString().slice(0,10)}</time>
+      </a>
+    </li>)}</ul>
   </section>
 </PageLayout>

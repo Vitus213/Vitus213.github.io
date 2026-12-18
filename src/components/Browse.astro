@@ -2,8 +2,8 @@
 import { directories } from "@consts";
 interface Props { active: string }
 ---
-<nav aria-label="浏览文章" class="mt-5 mb-8 flex flex-wrap gap-1 text-sm" data-pagefind-ignore>
-  {Object.entries({ blog: "时间归档", ...directories }).map(([key, label]) => (
+<nav aria-label="Browse posts" class="mt-5 mb-8 flex flex-wrap gap-1 text-sm" data-pagefind-ignore>
+  {Object.entries({ blog: "Archive", ...directories }).map(([key, label]) => (
     <a class="control" href={"/" + key} aria-current={Astro.props.active === key ? "page" : undefined}>{label}</a>
   ))}
 </nav>

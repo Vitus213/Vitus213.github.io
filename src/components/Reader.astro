@@ -3,6 +3,8 @@ import type { MarkdownHeading } from "astro";
 import type { Article } from "@lib/content";
 import type { Context } from "@lib/catalog";
 import { reading } from "@consts";
+import { getCollection } from "astro:content";
+import Mark from "./Mark.astro";
 import "../styles/reader.css";
 
 interface Props { entry: Article; headings: MarkdownHeading[]; context: Context }
@@ -10,6 +12,7 @@ const { entry, headings, context } = Astro.props;
 const { title, date, updated, toc, layoutMode } = entry.data;
 const { category, series, tags, items, index, related } = context;
 const project = entry.collection === "projects" ? entry.data : null;
+const [job] = project ? await getCollection("work", job => job.data.project === entry.id) : [];
 const chapters = headings.filter(h => h.depth <= reading.maxDepth && !(h.depth === 1 && h.text === title));
 const showOutline = chapters.length && (toc ?? (reading.toc && chapters.length >= reading.minHeadings));
 const showSeries = reading.seriesNavigation && items.length > 1;
@@ -23,37 +26,42 @@ const iso = (value: Date) => value.toISOString().slice(0, 10);
 <div class="reader" data-focus={String(layoutMode === "reading")} data-category={category?.url}>
   {showSeries && series && <details class="rail series" data-pagefind-ignore>
     <summary>{series.title} · {index + 1} / {items.length}</summary>
-    <nav aria-label="系列文章">
+    <nav aria-label="Series posts">
       {items.map((item, i) => <a href={item.url} aria-current={i === index ? "page" : undefined}>{item.title}</a>)}
     </nav>
   </details>}
   {!!showOutline && <details class="rail outline-nav" data-pagefind-ignore>
-    <summary>本文目录</summary>
-    <nav aria-label="本文目录">
+    <summary>On this page</summary>
+    <nav aria-label="On this page">
       {chapters.map(h => <a href={"#" + h.slug} data-anchor={h.slug} data-depth={h.depth}>{h.text}</a>)}
     </nav>
   </details>}
   <div class="paper">
-    <nav class="crumbs" aria-label="当前位置" data-pagefind-ignore>
-      <a href={"/" + entry.collection}>← {project ? "项目" : "文章"}</a>
+    <nav class="crumbs" aria-label="Breadcrumb" data-pagefind-ignore>
+      <a href={"/" + entry.collection}>← {project ? "Projects" : "Blog"}</a>
       {[category, series].map(group => group && <><span>/</span><a href={group.url}>{group.title}</a></>)}
     </nav>
-    <h1 data-pagefind-meta="title">{title}</h1>
+    <h1 data-pagefind-meta="title" class:list={[project && "flex items-center gap-3"]}>
+      {project?.icon && <Mark icon={project.icon} />}{title}
+    </h1>
     <div class="meta muted" data-pagefind-ignore>
       <time datetime={iso(date)}>{iso(date)}</time>
-      {updated && iso(updated) !== iso(date) && <time datetime={iso(updated)}>更新于 {iso(updated)}</time>}
-      <span>约 {minutes} 分钟</span>
+      {updated && updated > date && iso(updated) !== iso(date) && <time datetime={iso(updated)}>Updated {iso(updated)}</time>}
+      <span>{minutes} min read</span>
       {tags.map(tag => <a href={tag.url}>#{tag.title}</a>)}
-      {project?.demoURL && <a href={project.demoURL} target="_blank">demo</a>}
-      {project?.repoURL && <a href={project.repoURL} target="_blank">repo</a>}
+      {project?.tags?.map(tag => <span>{tag}</span>)}
+      {project?.demoURL && <a href={project.demoURL}>Resources →</a>}
+      {project?.repoURL && <a href={project.repoURL}>GitHub ↗</a>}
+      {project?.pull && <a href={project.repoURL + "/pull/" + project.pull}>My contribution ↗</a>}
+      {job && <a href={"/work/#" + job.id}>{job.data.role} →</a>}
     </div>
     <slot />
-    {showSeries && <nav class="adjacent" aria-label="系列翻页" data-pagefind-ignore>
+    {showSeries && <nav class="adjacent" aria-label="Series navigation" data-pagefind-ignore>
       {items[index - 1] && <a href={items[index - 1].url}>← {items[index - 1].title}</a>}
       {items[index + 1] && <a class="ml-auto text-right" href={items[index + 1].url}>{items[index + 1].title} →</a>}
     </nav>}
     {related.length > 0 && <section class="related" data-pagefind-ignore>
-      <h2>相关文章</h2>
+      <h2>Related writing</h2>
       {related.map(item => <a href={item.url}>{item.title}</a>)}
     </section>}
   </div>

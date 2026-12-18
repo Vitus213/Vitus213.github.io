@@ -6,12 +6,26 @@ import "@fontsource/inter/latin-600.css";
 import "@fontsource/lora/400.css";
 import "@fontsource/lora/600.css";
 import { ClientRouter } from "astro:transitions";
-import { siteName } from "@consts";
+import { profile, siteName } from "@consts";
+import { href, type Article } from "@lib/content";
 import { paletteCSS } from "../lib/palettes.mjs";
-interface Props { title: string; description: string }
+import mathStyles from "katex/dist/katex.min.css?url";
+import wenkaiStyles from "lxgw-wenkai-screen-webfont/lxgwwenkaiscreen.css?url";
+interface Props { title: string; description: string; entry?: Article }
 const title = Astro.props.title + " | " + siteName;
-const { description } = Astro.props;
-const social = { title, description, url: Astro.url, image: new URL("/nano.png", Astro.url) };
+const { description, entry } = Astro.props;
+const url = new URL(Astro.url.pathname, Astro.site);
+const image = new URL(`/og${entry ? href(entry) : "/home"}.png`, Astro.site);
+const social = { title, description, url, image };
+const author = { "@type": "Person", name: profile.name, url: new URL("/about/", Astro.site), sameAs: [profile.github], image: new URL(profile.avatar, Astro.site) };
+const schema = { "@context": "https://schema.org", url, description, image, name: Astro.props.title,
+  ...(entry ? {
+    "@type": entry.collection === "blog" ? "BlogPosting" : "SoftwareSourceCode",
+    author, headline: entry.data.title, datePublished: entry.data.date,
+    dateModified: entry.data.updated && entry.data.updated > entry.data.date ? entry.data.updated : entry.data.date,
+    ...(entry.collection === "projects" && { codeRepository: entry.data.repoURL }),
+  } : { "@type": url.pathname.startsWith("/about") ? "ProfilePage" : "WebPage", mainEntity: author }),
+};
 ---
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1" />
@@ -19,13 +33,16 @@ const social = { title, description, url: Astro.url, image: new URL("/nano.png",
 <title>{title}</title>
 <meta name="title" content={title} />
 <meta name="description" content={description} />
-<link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />
+<link rel="canonical" href={url} />
+{entry?.collection === "blog" && <link rel="stylesheet" href={wenkaiStyles} />}
+{entry?.rendered?.html.includes("class=\"katex\"") && <link rel="stylesheet" href={mathStyles} />}
+<script type="application/ld+json" is:inline set:html={JSON.stringify(schema).replaceAll("<", "\\u003c")} />
 <link rel="alternate" type="application/rss+xml" title={siteName} href={new URL("rss.xml", Astro.site)} />
-<meta property="og:type" content="website" />
-<meta property="twitter:card" content="summary_large_image" />
+<meta property="og:type" content={entry?.collection === "blog" ? "article" : "website"} />
+<meta name="twitter:card" content="summary_large_image" />
 {Object.entries(social).map(([key, value]) => (
   <meta property={"og:" + key} content={String(value)} />
-  <meta property={"twitter:" + key} content={String(value)} />
+  <meta name={"twitter:" + key} content={String(value)} />
 ))}
 <style is:inline set:html={paletteCSS}></style>
 <ClientRouter />

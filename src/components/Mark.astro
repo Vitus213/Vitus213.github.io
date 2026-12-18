@@ -1,0 +1,15 @@
+---
+// Original line icons for projects without a published logo.
+const symbols: Record<string, string> = {
+  gpu: "M2 5h20v13H2zM6 18v2h9v-2M17 9h2m-2 3h2M13 11.5a4 4 0 1 1-8 0 4 4 0 1 1 8 0ZM9 10v3m-1.5-1.5h3",
+  trace: "M2 12h4l3-8 5 16 3-8h5",
+  check: "M5 3h14v18H5zM8 9l1.5 1.5L12 8m-4 7 1.5 1.5L12 14m2-5h2m-2 6h2",
+  cpu: "M5 5h14v14H5zM9 9h6v6H9zM9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3M19 9h3m-3 6h3",
+};
+interface Props { icon: string }
+const { icon } = Astro.props;
+---
+<span aria-hidden="true" class="grid size-11 shrink-0 place-items-center overflow-hidden rounded-xl bg-(--tint) text-(--accent)">
+  {symbols[icon] ? <svg width="26" height="26" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d={symbols[icon]} /></svg>
+    : <img src={"/marks/" + icon} width="44" height="44" alt="" class="size-full object-contain" />}
+</span>

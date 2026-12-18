@@ -1,11 +1,64 @@
----
-import PagefindConfig from "astro-pagefind/components/PagefindConfig.astro";
----
-<PagefindConfig />
-<pagefind-modal-trigger placeholder="搜索" shortcut="mod+k"></pagefind-modal-trigger>
+<button id="search" class="control gap-2 text-sm" aria-label="Search" aria-haspopup="dialog" aria-keyshortcuts="Control+k Meta+k">
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+    <circle cx="10" cy="10" r="7" /><path d="m15 15 6 6" />
+  </svg>
+  <span>Search</span><kbd class="muted ml-auto text-xs">Ctrl K</kbd>
+</button>
+<pagefind-config bundle-path="/pagefind/"></pagefind-config>
 <pagefind-modal></pagefind-modal>
+<script>
+  type Modal = HTMLElement & { open(): void };
+  const pending = new WeakMap<Modal, Promise<void>>();
+  let retries = 0;
+
+  async function openSearch(modal: Modal) {
+    const button = document.querySelector("#search")!;
+    button.setAttribute("aria-busy", "true");
+    const css = "/pagefind/pagefind-component-ui.css";
+    const link = document.querySelector<HTMLLinkElement>(`link[href="${css}"]`) ?? document.createElement("link");
+    const styles = link.sheet || new Promise<void>((resolve, reject) => {
+      link.rel = "stylesheet";
+      link.href = css;
+      link.onload = () => resolve();
+      link.onerror = () => { link.remove(); reject(new Error("Search styles unavailable")); };
+      document.head.append(link);
+    });
+    // Browsers cache failed module imports by URL. Only change it after a failure.
+    const script = "/pagefind/pagefind-component-ui.js" + (retries ? `?retry=${retries}` : "");
+    try {
+      await Promise.all([styles, import(/* @vite-ignore */ script).catch(error => {
+        retries++;
+        throw error;
+      })]);
+      if (modal.isConnected) modal.open();
+    } catch (error) {
+      if (!link.sheet) link.remove();
+      console.error("Search unavailable. Try again.", error);
+    } finally {
+      button.removeAttribute("aria-busy");
+      pending.delete(modal);
+    }
+  }
+  function search() {
+    const modal = document.querySelector<Modal>("pagefind-modal")!;
+    if (!pending.has(modal)) pending.set(modal, openSearch(modal));
+    return pending.get(modal);
+  }
+  if (/Macintosh|iPhone|iPad/.test(navigator.userAgent)) {
+    document.addEventListener("astro:page-load", () => { document.querySelector("#search kbd")!.textContent = "⌘ K"; });
+  }
+  document.addEventListener("click", event => {
+    if ((event.target as Element).closest("#search")) search();
+  });
+  document.addEventListener("keydown", event => {
+    if (!(event.ctrlKey || event.metaKey) || event.key.toLowerCase() !== "k" || event.repeat) return;
+    if ((event.target as Element).closest("input, textarea, [contenteditable]")) return;
+    event.preventDefault();
+    search();
+  });
+</script>
 <style>
-  pagefind-modal-trigger, pagefind-modal {
+  pagefind-modal {
     --pf-border-radius: var(--radius);
     --pf-font: var(--font-sans);
     --pf-background: var(--surface);
@@ -22,16 +75,15 @@ import PagefindConfig from "astro-pagefind/components/PagefindConfig.astro";
     --pf-error-text: var(--red);
     --pf-error-text-secondary: var(--red);
   }
-  /* Pagefind resets color-scheme on its controls. */
-  :global(html.dark) pagefind-modal-trigger :global(button) { color-scheme: dark !important; }
-  pagefind-modal-trigger { width: 11rem; white-space: nowrap; }
-  pagefind-modal :global(dialog) { border-radius: var(--panel-radius) !important; }
+  #search { width: 11rem; border: 1px solid var(--edge); background: var(--surface); }
+  pagefind-modal :global(dialog) { border-radius: var(--dialog-radius) !important; }
   pagefind-modal :global(button) { border-radius: var(--radius) !important; }
-  pagefind-modal-trigger :global(button:hover) { background: var(--tint) !important; border-color: var(--accent) !important; }
-  @media (max-width: 840px) {
-    pagefind-modal-trigger { width: 36px; }
-    pagefind-modal-trigger :global(.pf-trigger-text),
-    pagefind-modal-trigger :global(.pf-trigger-shortcut) { display: none !important; }
-    pagefind-modal-trigger :global(.pf-trigger-btn) { justify-content: center !important; padding: 0 !important; }
+  #search:hover { background: var(--tint); border-color: var(--accent); }
+  @media (max-width: 640px) {
+    pagefind-modal :global(dialog[open]) { width: 100% !important; }
+  }
+  @media (max-width: 960px) {
+    #search { width: 36px; padding: 0; }
+    #search :is(span,kbd) { display: none; }
   }
 </style>

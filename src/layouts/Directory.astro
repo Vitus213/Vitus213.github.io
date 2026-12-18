@@ -10,15 +10,16 @@ const group = "group" in Astro.props ? Astro.props.group : undefined;
 const groups = "groups" in Astro.props ? Astro.props.groups : undefined;
 const title = group?.title ?? directories[kind];
 ---
-<PageLayout {title} description={title + " · 文章索引"}>
-  {group && <a class="control text-sm" href={"/" + kind}>← 全部{directories[kind]}</a>}
+<PageLayout {title} description={title + " · Post index"}>
+  {group && <a class="control text-sm" href={"/" + kind}>← All {directories[kind]}</a>}
   <h1 class="mt-3">{title}</h1>
   <Browse active={kind} />
+  {group && kind === "categories" && <a class="control text-sm" href={group.url + "/rss.xml"}>Subscribe to {title} · RSS</a>}
   {group && <Cards entries={group.entries} />}
   {groups && <ul class="grid gap-3 sm:grid-cols-2">
     {groups.map(item => <li>
       <a class="card flex items-center justify-between" href={item.url}>
-        {item.title}<span class="muted text-sm">{item.entries.length} 篇</span>
+        {item.title}<span class="muted text-sm">{item.entries.length} {item.entries.length === 1 ? "post" : "posts"}</span>
       </a>
     </li>)}
   </ul>}

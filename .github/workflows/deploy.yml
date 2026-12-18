@@ -25,6 +25,13 @@ jobs:
         with:
           node-version: 24
           package-manager: pnpm@10.34.10
+      - name: Check generated links and images
+        uses: lycheeverse/lychee-action@v2.9.0
+        with:
+          args: --offline --root-dir '${{ github.workspace }}/dist' --fallback-extensions html --index-files index.html 'dist/**/*.html'
+          fail: true
+      - name: Audit portfolio pages
+        run: npx --yes @lhci/cli@0.18.0 autorun --config=lighthouserc.json
 
   deploy:
     needs: build

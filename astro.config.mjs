@@ -43,7 +43,7 @@ function diagrams() {
 }
 
 export default defineConfig({
-  site: "https://vitus213.xyz",
+  site: "https://vitus213.github.io",
   integrations: [mdx(), sitemap(), pagefind()],
   markdown: {
     shikiConfig: { theme: "catppuccin-latte", transformers: [syntax] },

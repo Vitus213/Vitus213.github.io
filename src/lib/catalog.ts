@@ -22,6 +22,7 @@ export function catalog(entries: Article[]) {
     return group;
   }
   const memberships = new Map<Article, { category?: Group; series?: Group; tags: Group[] }>();
+  const byProject = new Map<string, Article[]>();
   for (const entry of entries) {
     if (entry.collection !== "blog") continue;
     const folders = entry.filePath!.replace(/^content\//, "").split("/").slice(0, -1);
@@ -29,6 +30,11 @@ export function catalog(entries: Article[]) {
     const series = folders.length > 1 ? add("series", folders.join("/"), entry) : undefined;
     const tags = [...new Set(entry.data.tags)].map(tag => add("tags", tag, entry));
     memberships.set(entry, { category, series, tags });
+    const project = entry.data.project ?? entry.data.category?.toLowerCase();
+    if (project) {
+      if (!byProject.has(project)) byProject.set(project, []);
+      byProject.get(project)!.push(entry);
+    }
   }
   for (const group of groups.series.values()) {
     group.entries.sort((a, b) => (a.data.order ?? Infinity) - (b.data.order ?? Infinity)
@@ -42,7 +48,9 @@ export function catalog(entries: Article[]) {
         scores.set(other, (scores.get(other) ?? 0) + 1 / group.entries.length);
       }
     }
-    const related = [...scores].sort((a, b) => b[1] - a[1]).slice(0, 3).map(([post]) => link(post));
+    const matches = entry.collection === "projects" ? byProject.get(entry.id) ?? []
+      : [...scores.keys()].sort((a, b) => scores.get(b)! - scores.get(a)!);
+    const related = matches.slice(0, 3).map(link);
     const items = series?.entries.map(link) ?? [];
     return { category, series, tags, related, items, index: items.findIndex(item => item.url === href(entry)) };
   }

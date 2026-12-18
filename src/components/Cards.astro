@@ -10,7 +10,7 @@ interface Props { entries: Article[] }
           <div class="font-semibold">{entry.data.title}</div>
           <p class="muted mt-1 line-clamp-2 text-sm leading-6">{entry.data.description}</p>
         </div>
-        <span aria-hidden="true" class="muted transition-transform group-hover:translate-x-1">→</span>
+        <span aria-hidden="true" class="muted hidden transition-transform group-hover:translate-x-1 sm:inline">→</span>
       </a>
     </li>
   ))}
