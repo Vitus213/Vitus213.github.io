@@ -34,6 +34,8 @@ slug: csapp-lab9
 
 站点菜单、显示名称和阅读默认值在 `src/consts.ts`，页面宽度、边距和主题色在 `src/styles/global.css`。Pagefind 在 `pnpm build` 时更新索引，开发模式使用上一次构建的索引。
 
+宽屏下左右目录等宽留位，正文独立居中。浏览器最大化且支持 `mozInnerScreenX` 时，默认按网页在窗口中的位置补偿浏览器侧栏。其他浏览器默认按网页居中，使用左侧垂直标签栏时可在 Aa 的「居中」里选「左侧栏」。分屏时始终按网页居中。
+
 ## 本地预览
 
 使用 Node.js 24 和 `package.json` 指定的 pnpm 版本，或运行 `nix develop` 进入开发环境。运行 `pnpm install --frozen-lockfile` 安装依赖，`pnpm dev` 预览，`pnpm lint` 和 `pnpm build` 检查并构建。

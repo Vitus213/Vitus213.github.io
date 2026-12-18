@@ -4,6 +4,7 @@ const { article } = Astro.props;
 const choices = [
   ["size", "字号", "normal", { small: "小", normal: "中", large: "大" }],
   ["width", "宽度", "normal", { narrow: "窄", normal: "中", wide: "宽" }],
+  ["align", "居中", "auto", { auto: "自动", viewport: "网页", left: "左侧栏" }],
   ["font", "正文", "kai", { kai: "文楷", serif: "宋体", sans: "黑体" }],
   ["accent", "主题色", "teal", { teal: "青绿", blue: "靛蓝", rose: "玫瑰" }],
   ["background", "背景", "auto", {
@@ -15,7 +16,7 @@ const choices = [
 <button popovertarget="preferences" aria-label="阅读设置" class="control icon font-serif">Aa</button>
 <form id="preferences" popover="auto" class="space-y-3 p-5 text-sm shadow-lg">
   {choices.map(([key, title, initial, options]) => (article || key === "accent" || key === "background") && (
-    <fieldset>
+    <fieldset class:list={[key === "align" && "max-[1200px]:hidden"]}>
       <legend class="float-left w-14 py-2">{title}</legend>
       <div class:list={["grid gap-1", key === "background" ? "grid-cols-4" : "grid-cols-3"]}>
         {Object.entries(options).map(([value, label]) => (
@@ -49,6 +50,7 @@ const choices = [
       }
       if (target.type === "range") root.style.setProperty("--strength", target.value);
       else root.dataset[target.name] = target.value;
+      if (target.name === "align") document.dispatchEvent(new Event("reader:align"));
       localStorage.setItem("reader:" + target.name, target.value);
     };
   });

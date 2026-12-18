@@ -32,7 +32,7 @@ html[data-size=small] { --font-size: 15px; }
 html[data-size=large] { --font-size: 20px; }
 html[data-width=narrow] { --article-width: 680px; }
 html[data-width=wide] { --article-width: 960px; }
-html { color-scheme: light; scroll-padding-top: 7.5rem; scrollbar-gutter: stable; accent-color: var(--accent); }
+html { color-scheme: light; scroll-padding-top: 7.5rem; scrollbar-gutter: stable both-edges; accent-color: var(--accent); }
 button, summary { cursor: pointer; }
 html.dark { color-scheme: dark; --surface: #1c1917; }
 body { @apply bg-stone-50 text-stone-900 antialiased dark:bg-stone-950 dark:text-stone-100; }

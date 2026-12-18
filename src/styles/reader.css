@@ -55,24 +55,28 @@ article[data-post] blockquote p::before, article[data-post] blockquote p::after 
   .adjacent { flex-direction: column; }
 }
 @media (min-width: 1200px) {
-  .reader[data-focus=false]:has(.outline-nav) { grid-template-columns: minmax(0, var(--article-width)) var(--rail-width); }
-  .outline-nav { grid-column: 2; grid-row: 1 / span 2; }
+  /* Reserve equal space even when only one navigation rail exists. */
+  .reader[data-focus=false]:has(.rail) {
+    grid-template-areas: "series article outline";
+    --gap: clamp(20px, 10vw - 100px, 40px);
+    --rail-width: clamp(160px, 25vw - 140px, 220px);
+    grid-template-columns: var(--rail-width) minmax(0, var(--article-width)) var(--rail-width);
+  }
+  html[data-width=wide] .reader[data-focus=false]:has(.rail) {
+    --gap: 20px;
+    --rail-width: 160px;
+  }
+  .reader[data-focus=false]:has(.rail) .paper { grid-area: article; }
+  .series { grid-area: series; }
+  .outline-nav { grid-area: outline; }
   .rail { position: sticky; top: 6rem; }
   .rail nav { max-height: calc(100dvh - 11rem); }
-}
-@media (min-width: 1200px) and (max-width: 1439px) {
-  .series { position: static; grid-column: 1; }
-  .series nav { max-height: 40vh; }
-}
-@media (min-width: 1440px) {
-  .reader[data-focus=false]:has(.series) { grid-template-columns: var(--rail-width) minmax(0, var(--article-width)); }
-  .reader[data-focus=false]:has(.series):has(.outline-nav) { grid-template-columns: var(--rail-width) minmax(0, var(--article-width)) var(--rail-width); }
-  html[data-width=wide] .reader[data-focus=false]:has(.series):has(.outline-nav) {
-    --gap: 24px;
-    --rail-width: 176px;
+  html:not([data-align=viewport]) .reading-page {
+    --shift: clamp(-10%, var(--sidebar-offset, 0px), 10%);
+    width: calc(100% - 2 * max(var(--shift), -1 * var(--shift)));
+    position: relative;
+    right: var(--shift);
   }
-  .series { grid-column: 1; grid-row: 1; }
-  .series + .outline-nav { grid-column: 3; }
 }
 @media print {
   html, body, article[data-post], article[data-post] * { color-scheme: light; background: white !important; color: black !important; }

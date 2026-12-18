@@ -41,7 +41,7 @@ const social = { title, description, url: Astro.url, image: new URL("/nano.png",
     }
     function applyPreferences() {
       applyTheme();
-      for (const key of ["size", "width", "accent", "font", "background"]) {
+      for (const key of ["size", "width", "accent", "font", "background", "align"]) {
         const value = localStorage["reader:" + key];
         if (value) document.documentElement.dataset[key] = value;
       }

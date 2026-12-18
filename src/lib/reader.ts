@@ -4,8 +4,23 @@ document.addEventListener("astro:page-load", () => {
   if (!article) return;
   const controller = new AbortController();
   const { signal } = controller;
+  const desktop = matchMedia("(min-width: 1200px)");
+  // Firefox exposes the viewport origin. Width alone cannot distinguish a right sidebar from a left one.
+  function align() {
+    const root = document.documentElement;
+    const maximized = Math.abs(window.outerWidth - screen.availWidth) < 48;
+    const gap = window.outerWidth - window.innerWidth;
+    let offset = 0;
+    if (maximized && root.dataset.align === "left") offset = Math.max(0, gap / 2);
+    else if (maximized && "mozInnerScreenX" in window && typeof window.mozInnerScreenX === "number") {
+      offset = window.mozInnerScreenX - window.screenX - gap / 2;
+    }
+    root.style.setProperty("--sidebar-offset", `${offset}px`);
+  }
+  align();
+  document.addEventListener("reader:align", align, { signal });
+  window.addEventListener("resize", align, { signal });
   for (const rail of document.querySelectorAll<HTMLDetailsElement>(".rail")) {
-    const desktop = matchMedia(rail.matches(".series") ? "(min-width: 1440px)" : "(min-width: 1200px)");
     const adapt = () => { rail.open = desktop.matches; };
     adapt();
     desktop.addEventListener("change", adapt, { signal });
