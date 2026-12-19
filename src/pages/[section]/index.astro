@@ -1,6 +1,6 @@
 ---
 import PageLayout from "@layouts/PageLayout.astro";
-import Cards from "@components/Cards.astro";
+import Archive from "@components/Archive.astro";
 import Projects from "@components/Projects.astro";
 import Browse from "@components/Browse.astro";
 import Experience from "@components/Experience.astro";
@@ -13,17 +13,13 @@ export function getStaticPaths() {
 const section = Astro.params.section as keyof typeof sections;
 const meta = sections[section];
 const posts = section === "blog" ? await published("blog") : [];
-const years = Object.groupBy(posts, post => post.data.date.getFullYear());
 ---
 <PageLayout {...meta}>
   <h1>{meta.title}</h1>
-  {section === "blog" && <Browse active="blog" />}
-  {section === "blog" && Object.keys(years).reverse().map(year => (
-    <section>
-      <h2>{year}</h2>
-      <Cards entries={years[Number(year)]!} />
-    </section>
-  ))}
+  {section === "blog" && <>
+    <Browse active="blog" />
+    <Archive entries={posts} />
+  </>}
   {(section === "projects" || section === "work") && <p class="muted mt-3 mb-6">{meta.description}</p>}
   {section === "projects" && <Projects />}
   {section === "work" && <>

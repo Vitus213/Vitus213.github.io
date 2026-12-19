@@ -1,0 +1,396 @@
+---
+import { href, iso, type Article } from "@lib/content";
+
+interface Props { entries: Article[] }
+
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const monthDay = (date: Date) => `${MONTHS[date.getUTCMonth()]} ${String(date.getUTCDate()).padStart(2, "0")}`;
+const countLabel = (n: number) => `${n} ${n === 1 ? "post" : "posts"}`;
+
+const byYear = new Map<number, { total: number; months: Map<number, Article[]> }>();
+for (const entry of Astro.props.entries) {
+  const year = entry.data.date.getUTCFullYear();
+  const month = entry.data.date.getUTCMonth();
+  let group = byYear.get(year);
+  if (!group) {
+    group = { total: 0, months: new Map() };
+    byYear.set(year, group);
+  }
+  group.total += 1;
+  const list = group.months.get(month) ?? [];
+  list.push(entry);
+  group.months.set(month, list);
+}
+
+const years = Array.from(byYear, ([year, { total, months }]) => ({
+  year,
+  total,
+  months: Array.from(months, ([month, entries]) => ({
+    key: `${year}-${String(month + 1).padStart(2, "0")}`,
+    label: MONTHS[month],
+    entries,
+  })),
+}));
+const totalPosts = Astro.props.entries.length;
+---
+{years.length > 0 && (
+  <div class="archive">
+    <nav aria-label="Jump to year" class="year-nav flex flex-wrap items-center justify-between gap-2 pb-4" data-pagefind-ignore>
+      <div class="flex flex-wrap gap-1 text-sm">
+        {years.map(({ year, total }) => (
+          <a class="control gap-1.5 tabular-nums" href={`#year-${year}`}>
+            <span>{year}</span>
+            <span class="muted text-xs">{total}</span>
+          </a>
+        ))}
+      </div>
+      <span class="muted text-xs tabular-nums">{countLabel(totalPosts)}</span>
+    </nav>
+
+    <div class="archive-timeline">
+      <div class="timeline-origin" aria-hidden="true">
+        <svg class="timeline-arrow" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3.5 8.5 7 5l3.5 3.5" />
+        </svg>
+        <span class="timeline-stem"></span>
+      </div>
+
+      {years.map(({ year, total, months }) => (
+        <section id={`year-${year}`} aria-labelledby={`heading-${year}`} class="year-group">
+          <header class="year-rail">
+            <div class="year-sticky">
+              <h2 id={`heading-${year}`} class="year-heading font-semibold tracking-tight tabular-nums">{year}</h2>
+              <p class="muted mt-0.5 text-xs tabular-nums">{countLabel(total)}</p>
+            </div>
+          </header>
+
+          <div class="year-body">
+            <div class="year-marker" aria-hidden="true">
+              <span class="node node-year"></span>
+              <span class="year-rule"></span>
+            </div>
+
+            {months.map(({ key, label, entries }) => (
+              <div class="month-group" data-month={key}>
+                <div class="month-tick">
+                  <span class="node node-month" aria-hidden="true"></span>
+                  <h3 class="month-label font-mono text-xs font-medium tracking-wider uppercase muted">
+                    <span class="sr-only">{year} </span>{label}
+                  </h3>
+                </div>
+                <ul class="month-posts">
+                  {entries.map(entry => (
+                    <li>
+                      <a class="card archive-row group flex items-center gap-4" href={href(entry)}>
+                        <div class="min-w-0 flex-1">
+                          <div class="flex items-baseline justify-between gap-3">
+                            <span class="archive-title min-w-0 font-semibold">{entry.data.title}</span>
+                            <time class="muted shrink-0 font-mono text-xs tabular-nums" datetime={iso(entry.data.date)}>
+                              {monthDay(entry.data.date)}
+                            </time>
+                          </div>
+                          {entry.data.description && (
+                            <p class="muted mt-0.5 line-clamp-1 text-sm leading-6">{entry.data.description}</p>
+                          )}
+                        </div>
+                        <span aria-hidden="true" class="archive-arrow muted hidden shrink-0 transition-transform group-hover:translate-x-1 sm:inline">→</span>
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+        </section>
+      ))}
+    </div>
+  </div>
+)}
+
+<style>
+  .year-nav {
+    border-bottom: 1px solid color-mix(in srgb, var(--edge) 45%, transparent);
+  }
+
+  .year-nav .control:hover .muted {
+    color: var(--accent);
+  }
+
+  .archive-timeline {
+    --spine-col: 1.75rem;
+    --spine-x: 0.5rem;
+    --origin-h: 2.25rem;
+    position: relative;
+    margin-top: 1.5rem;
+  }
+
+  .archive-timeline::before {
+    content: "";
+    position: absolute;
+    left: var(--spine-x);
+    top: calc(var(--origin-h) + 0.95rem);
+    bottom: 0.25rem;
+    width: 2px;
+    transform: translateX(-50%);
+    background: var(--edge);
+    mask-image: linear-gradient(to bottom, black 0%, black calc(100% - 2.5rem), transparent 100%);
+  }
+
+  .timeline-origin {
+    position: relative;
+    height: var(--origin-h);
+  }
+
+  .timeline-arrow {
+    position: absolute;
+    left: var(--spine-x);
+    top: 0;
+    transform: translateX(-50%);
+    color: color-mix(in srgb, var(--accent) 75%, transparent);
+  }
+
+  .timeline-stem {
+    position: absolute;
+    left: var(--spine-x);
+    top: 0.55rem;
+    bottom: -0.95rem;
+    transform: translateX(-50%);
+    border-left: 2px dashed color-mix(in srgb, var(--accent) 55%, transparent);
+    mask-image: linear-gradient(to bottom, transparent 0%, black 30%, black 100%);
+  }
+
+  .year-group {
+    position: relative;
+  }
+
+  .year-group:not(:last-child) {
+    padding-bottom: 2rem;
+  }
+
+  .year-group:last-child {
+    padding-bottom: 0.5rem;
+  }
+
+  .year-rail {
+    position: relative;
+    padding-left: var(--spine-col);
+    margin-bottom: 0.625rem;
+  }
+
+  .year-rail::before {
+    content: "";
+    position: absolute;
+    left: var(--spine-x);
+    top: 50%;
+    width: 11px;
+    height: 11px;
+    border-radius: 999px;
+    transform: translate(-50%, -50%);
+    background: var(--accent);
+    box-shadow: 0 0 0 4px var(--base);
+    z-index: 1;
+  }
+
+  .year-sticky {
+    display: flex;
+    align-items: baseline;
+    gap: 0.625rem;
+  }
+
+  .year-heading {
+    font-size: 1.375rem;
+    line-height: 1.3;
+    transition: color 160ms ease;
+  }
+
+  .year-marker {
+    display: none;
+  }
+
+  .node {
+    display: block;
+    border-radius: 999px;
+    position: relative;
+    z-index: 1;
+    box-shadow: 0 0 0 4px var(--base);
+  }
+
+  .node-year {
+    width: 11px;
+    height: 11px;
+    background: var(--accent);
+    justify-self: center;
+  }
+
+  .node-month {
+    width: 9px;
+    height: 9px;
+    background: var(--base);
+    border: 2px solid var(--edge);
+    transition: background-color 160ms ease, border-color 160ms ease, box-shadow 160ms ease;
+  }
+
+  .month-group {
+    position: relative;
+    padding-left: var(--spine-col);
+  }
+
+  .month-group + .month-group {
+    margin-top: 1rem;
+  }
+
+  .month-tick {
+    display: flex;
+    align-items: center;
+    margin-bottom: 0.25rem;
+    min-height: 1.25rem;
+  }
+
+  .month-tick .node-month {
+    position: absolute;
+    left: var(--spine-x);
+    transform: translateX(-50%);
+  }
+
+  .month-label {
+    transition: color 160ms ease;
+  }
+
+  .month-posts li + li {
+    border-top: 1px solid color-mix(in srgb, var(--edge) 45%, transparent);
+    transition: border-color 160ms ease;
+  }
+
+  .month-posts li:has(.archive-row:is(:hover, :focus-visible)),
+  .month-posts li:has(.archive-row:is(:hover, :focus-visible)) + li {
+    border-top-color: transparent;
+  }
+
+  .archive-row {
+    padding: 0.55rem 0.75rem;
+    border-color: transparent;
+    background: transparent;
+    border-radius: var(--radius);
+  }
+
+  .archive-title {
+    transition: color 160ms ease;
+  }
+
+  .archive-row:is(:hover, :focus-visible) {
+    color: var(--text);
+    background: var(--tint);
+    border-color: color-mix(in srgb, var(--accent) 45%, transparent);
+  }
+
+  .archive-row:is(:hover, :focus-visible) .archive-title,
+  .archive-row:is(:hover, :focus-visible) .archive-arrow {
+    color: var(--accent);
+  }
+
+  .month-group:has(.archive-row:is(:hover, :focus-visible)) .node-month {
+    background: var(--accent);
+    border-color: var(--accent);
+    box-shadow: 0 0 0 4px var(--selected);
+  }
+
+  .month-group:has(.archive-row:is(:hover, :focus-visible)) .month-label,
+  .year-group:has(.archive-row:is(:hover, :focus-visible)) .year-heading {
+    color: var(--accent);
+  }
+
+  @media (min-width: 768px) {
+    .archive-timeline {
+      --year-col: 5.5rem;
+      --spine-col: 2.25rem;
+      --spine-x: calc(var(--year-col) + var(--spine-col) / 2);
+      --origin-h: 2.5rem;
+    }
+
+    .year-group {
+      display: grid;
+      grid-template-columns: var(--year-col) minmax(0, 1fr);
+      align-items: start;
+    }
+
+    .year-group:not(:last-child) {
+      padding-bottom: 2.5rem;
+    }
+
+    .year-rail {
+      padding-left: 0;
+      padding-right: 0.5rem;
+      margin-bottom: 0;
+      height: 100%;
+    }
+
+    .year-rail::before {
+      display: none;
+    }
+
+    .year-sticky {
+      position: sticky;
+      top: calc(var(--header-offset) + 1.5rem);
+      display: block;
+      text-align: right;
+    }
+
+    .year-heading {
+      font-size: 1.5rem;
+      line-height: 1.25;
+    }
+
+    .year-marker {
+      display: grid;
+      grid-template-columns: var(--spine-col) minmax(0, 1fr);
+      align-items: center;
+      height: 1.875rem;
+      margin-bottom: 0.375rem;
+    }
+
+    .year-rule {
+      height: 1px;
+      margin-left: 0.5rem;
+      background: linear-gradient(to right, color-mix(in srgb, var(--edge) 65%, transparent), transparent);
+    }
+
+    .month-group {
+      display: grid;
+      grid-template-columns: var(--spine-col) 3rem minmax(0, 1fr);
+      align-items: start;
+      padding-left: 0;
+    }
+
+    .month-tick {
+      display: contents;
+    }
+
+    .month-tick .node-month {
+      position: relative;
+      left: auto;
+      transform: none;
+      justify-self: center;
+      margin-top: 1.05rem;
+    }
+
+    .month-label {
+      margin-top: 0.72rem;
+      padding-left: 0.125rem;
+      line-height: 1.25rem;
+    }
+
+    .archive-row {
+      padding: 0.65rem 0.9rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .year-heading,
+    .node-month,
+    .month-label,
+    .archive-title,
+    .month-posts li + li {
+      transition: none;
+    }
+  }
+</style>

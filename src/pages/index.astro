@@ -3,7 +3,7 @@ import PageLayout from "@layouts/PageLayout.astro";
 import Projects from "@components/Projects.astro";
 import Experience from "@components/Experience.astro";
 import Contact from "@components/Contact.astro";
-import { href, published } from "@lib/content";
+import { href, iso, published } from "@lib/content";
 import { homeDescription, profile } from "@consts";
 const posts = (await published("blog")).slice(0, 3);
 ---
@@ -31,7 +31,7 @@ const posts = (await published("blog")).slice(0, 3);
     <div class="flex items-center justify-between"><h2>Latest writing</h2><a class="control text-sm" href="/blog/">All posts →</a></div>
     <ul class="mt-3 divide-y divide-(--edge)">{posts.map(post => <li>
       <a class="flex items-baseline justify-between gap-3 py-3" href={href(post)}>
-        <span lang="zh-CN">{post.data.title}</span><time class="muted shrink-0 text-sm">{post.data.date.toISOString().slice(0,10)}</time>
+        <span lang="zh-CN">{post.data.title}</span><time class="muted shrink-0 text-sm tabular-nums">{iso(post.data.date)}</time>
       </a>
     </li>)}</ul>
   </section>

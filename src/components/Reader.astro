@@ -1,6 +1,6 @@
 ---
 import type { MarkdownHeading } from "astro";
-import type { Article } from "@lib/content";
+import { iso, type Article } from "@lib/content";
 import type { Context } from "@lib/catalog";
 import { reading } from "@consts";
 import { getCollection } from "astro:content";
@@ -23,7 +23,6 @@ const body = (entry.body ?? "").replace(/!?\[([^\]]*)\]\([^)]+\)/g, "$1");
 const chinese = body.match(/\p{Script=Han}/gu)?.length ?? 0;
 const words = body.match(/[a-zA-Z0-9_]+/g)?.length ?? 0;
 const minutes = Math.max(1, Math.ceil(chinese / reading.chinesePerMinute + words / reading.wordsPerMinute));
-const iso = (value: Date) => value.toISOString().slice(0, 10);
 ---
 {reading.progress && <div id="progress" aria-hidden="true"></div>}
 <div class="reader" data-focus={String(layoutMode === "reading")} data-category={category?.url}

@@ -4,10 +4,14 @@ const post = "/blog/ted2_how-to-speak-that-others-want-to-listen/";
 
 test("mobile portfolio and public resume", async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 800 });
-  for (const path of ["/", "/projects/", "/work/", "/about/"]) {
+  for (const path of ["/", "/blog/", "/projects/", "/work/", "/about/"]) {
     await page.goto(path);
     await expect(page.locator("main h1")).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
+    if (path === "/blog/") {
+      await page.locator(`a[href="#year-2024"]`).click();
+      await expect(page.locator("#year-2024")).toBeInViewport();
+    }
   }
   await page.locator(`a[href="/work/#alipay"]`).click();
   await expect(page.locator("#alipay")).toBeInViewport();
