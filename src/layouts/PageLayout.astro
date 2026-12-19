@@ -8,12 +8,14 @@ import type { Article } from "@lib/content";
 interface Props { title: string; description: string; wide?: boolean; entry?: Article }
 const { wide, title, description, entry } = Astro.props;
 const current = Astro.url.pathname.split("/")[1];
+const hasHan = !!entry && /\p{Script=Han}/u.test(`${entry.body ?? ""} ${entry.data.title || title}`);
 ---
 <!doctype html>
-<html lang={language} id="top">
+<html lang={hasHan ? "zh-CN" : language} id="top">
   <head><Head {title} {description} {entry} /></head>
   <body class="flex min-h-screen flex-col" data-layout={wide ? "reader" : current ? "list" : "home"}>
-    <header class="sticky top-0 z-30 border-b border-(--edge) backdrop-blur-md">
+    <a href="#main-content" class="skip-link sr-only focus:not-sr-only">Skip to content</a>
+    <header class="sticky top-0 z-30 border-b border-(--edge)">
       <div class="bar flex flex-wrap items-center gap-3 lg:gap-6">
         <a class="mr-auto font-semibold tracking-tight" href="/">{siteName}</a>
         <nav class="flex gap-1 text-sm max-sm:order-last max-sm:w-full" aria-label="Main navigation">
@@ -25,7 +27,7 @@ const current = Astro.url.pathname.split("/")[1];
         <Preferences article={wide} />
       </div>
     </header>
-    <main data-pagefind-body={wide || ["work", "education", "about"].includes(current) ? "" : undefined}
+    <main id="main-content" data-pagefind-body={wide || ["work", "education", "about"].includes(current) ? "" : undefined}
       class:list={["flex-1 pb-20", wide ? "reading-page" : "wrap pt-10 sm:pt-16"]}>
       <slot />
     </main>

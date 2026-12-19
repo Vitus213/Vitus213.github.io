@@ -14,7 +14,7 @@ const choices = [
   }],
 ] as const;
 ---
-<button popovertarget="preferences" aria-label="Reading settings" class="control icon font-serif">Aa</button>
+<button popovertarget="preferences" aria-label={article ? "Reading settings" : "Appearance settings"} class="control icon font-serif">Aa</button>
 <form id="preferences" popover="auto" class="space-y-3 p-5 text-sm shadow-lg">
   {choices.map(([key, title, initial, options]) => (article || ["theme", "palette", "background"].includes(key)) && (
     <fieldset class:list={[key === "align" && "max-[1200px]:hidden"]}>
@@ -28,8 +28,9 @@ const choices = [
       </div>
     </fieldset>
   ))}
-  <label class="flex items-center gap-4 py-2">Intensity
+  <label class="flex items-center gap-4 py-2" data-strength-row>Intensity
     <input class="min-w-0 flex-1" type="range" name="strength" min="0" max="1" step="0.05" />
+    <output data-strength-output class="w-9 text-right text-xs tabular-nums muted">55%</output>
   </label>
   {article && <label class="flex cursor-pointer items-center justify-between border-t border-(--edge) pt-3">Focus mode<input type="checkbox" role="switch" name="focus" /></label>}
 </form>

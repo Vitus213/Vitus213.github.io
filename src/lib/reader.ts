@@ -11,8 +11,12 @@ document.addEventListener("astro:page-load", () => {
     const maximized = Math.abs(window.outerWidth - screen.availWidth) < 48;
     const gap = window.outerWidth - window.innerWidth;
     let offset = 0;
-    if (maximized && root.dataset.align === "left") offset = Math.max(0, gap / 2);
-    else if (maximized && "mozInnerScreenX" in window && typeof window.mozInnerScreenX === "number") {
+    if (root.dataset.align === "left") {
+      const moz = "mozInnerScreenX" in window && typeof window.mozInnerScreenX === "number"
+        ? window.mozInnerScreenX - window.screenX - gap / 2
+        : 0;
+      offset = Math.max(0, moz || gap / 2);
+    } else if (maximized && "mozInnerScreenX" in window && typeof window.mozInnerScreenX === "number") {
       offset = window.mozInnerScreenX - window.screenX - gap / 2;
     }
     root.style.setProperty("--sidebar-offset", `${offset}px`);
@@ -28,12 +32,33 @@ document.addEventListener("astro:page-load", () => {
       if (!desktop.matches && (event.target as Element).closest("a")) rail.open = false;
     }, { signal });
   }
-  const links = [...document.querySelectorAll<HTMLAnchorElement>("[data-anchor]")];
+  const links = [...document.querySelectorAll<HTMLAnchorElement>("[data-anchor]")]
+    .filter(link => document.getElementById(link.dataset.anchor!));
   const headings = links.map(link => document.getElementById(link.dataset.anchor!)!);
   const progress = document.getElementById("progress");
+  const header = document.querySelector("header");
+  const backToTop = document.getElementById("back-to-top");
+  const pill = document.getElementById("resume-pill");
+  const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
   const key = "position:" + location.pathname.replace(/\/$/, "");
   const saved = Number(localStorage.getItem(key));
-  if (saved && !location.hash && !scrollY) scrollTo({ top: saved, behavior: "instant" });
+  let pillTimer = 0;
+  if (saved && !location.hash && !scrollY) {
+    scrollTo({ top: saved, behavior: "instant" });
+    if (saved > 200 && pill) {
+      pill.hidden = false;
+      pillTimer = window.setTimeout(() => { pill.hidden = true; }, 8000);
+    }
+  }
+  backToTop?.addEventListener("click", () => {
+    scrollTo({ top: 0, behavior: reducedMotion.matches ? "instant" : "smooth" });
+  }, { signal });
+  pill?.querySelector("[data-resume-dismiss]")?.addEventListener("click", () => { pill.hidden = true; }, { signal });
+  pill?.querySelector("[data-resume-top]")?.addEventListener("click", () => {
+    scrollTo({ top: 0, behavior: reducedMotion.matches ? "instant" : "smooth" });
+    localStorage.removeItem(key);
+    pill.hidden = true;
+  }, { signal });
 
   // Several near-end headings can share a single, clamped scroll position.
   let requested = -1;
@@ -53,14 +78,24 @@ document.addEventListener("astro:page-load", () => {
   }, { signal });
   let active = -1;
   let anchorTop = 0;
+  let headerHeight = 0;
   function resize() {
     anchorTop = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop);
+    headerHeight = header?.getBoundingClientRect().height ?? 0;
     update();
   }
   function update() {
     const rect = article!.getBoundingClientRect();
-    const fraction = Math.max(0, Math.min(1, (innerHeight - rect.top) / rect.height));
+    const pageHeight = document.documentElement.scrollHeight;
+    let fraction: number;
+    if (scrollY <= 0) fraction = 0;
+    else if (scrollY + innerHeight >= pageHeight - 4) fraction = 1;
+    else {
+      const total = rect.height - innerHeight + headerHeight;
+      fraction = total > 0 ? Math.max(0, Math.min(1, (-rect.top + headerHeight) / total)) : Math.max(0, Math.min(1, scrollY / Math.max(1, pageHeight - innerHeight)));
+    }
     if (progress) progress.style.transform = "scaleX(" + fraction + ")";
+    if (backToTop) backToTop.hidden = scrollY <= 600;
     // Headings follow document order. Find the first one below the sticky controls.
     let lo = 0, hi = headings.length;
     while (lo < hi) {
@@ -69,7 +104,7 @@ document.addEventListener("astro:page-load", () => {
       else hi = mid;
     }
     // Short final sections may never reach the sticky header.
-    const atEnd = scrollY > 0 && scrollY + innerHeight >= document.documentElement.scrollHeight - 1;
+    const atEnd = scrollY > 0 && scrollY + innerHeight >= pageHeight - 1;
     if (wasAtEnd && !atEnd) requested = -1;
     wasAtEnd = atEnd;
     let next = lo - 1;
@@ -94,13 +129,19 @@ document.addEventListener("astro:page-load", () => {
   }
   if (location.hash) followHash();
   resize();
-  window.addEventListener("scroll", update, { passive: true, signal });
+  let frame = 0;
+  function onScroll() {
+    if (!frame) frame = requestAnimationFrame(() => { frame = 0; update(); });
+  }
+  window.addEventListener("scroll", onScroll, { passive: true, signal });
   const observer = new ResizeObserver(resize);
   observer.observe(article);
   observer.observe(document.querySelector("header")!);
   window.addEventListener("pagehide", save, { signal });
   document.addEventListener("astro:before-swap", () => {
     save();
+    cancelAnimationFrame(frame);
+    clearTimeout(pillTimer);
     observer.disconnect();
     controller.abort();
   }, { once: true });

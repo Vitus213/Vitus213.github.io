@@ -9,7 +9,7 @@ const symbols: Record<string, string> = {
 interface Props { icon: string }
 const { icon } = Astro.props;
 ---
-<span aria-hidden="true" class="grid size-11 shrink-0 place-items-center overflow-hidden rounded-xl bg-(--tint) text-(--accent)">
+<span aria-hidden="true" class="grid size-11 shrink-0 place-items-center overflow-hidden rounded-xl" class:list={[symbols[icon] ? "bg-(--tint) text-(--accent)" : "bg-white/95 p-1.5 border border-(--edge)"]}>
   {symbols[icon] ? <svg width="26" height="26" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d={symbols[icon]} /></svg>
     : <img src={"/marks/" + icon} width="44" height="44" alt="" class="size-full object-contain" />}
 </span>

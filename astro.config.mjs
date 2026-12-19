@@ -12,6 +12,7 @@ import { render } from "mermaid";
 import { flavors } from "@catppuccin/palette";
 import { checkSite } from "./src/lib/check-site.mjs";
 import { code } from "./src/lib/code.mjs";
+import { toString } from "mdast-util-to-string";
 
 // Keep one token stream for every palette, including light/dark switches.
 const tokenRoles = new Map();
@@ -61,6 +62,30 @@ function validateMarkdown() {
   };
 }
 
+// A post's frontmatter title is rendered by the layout; a duplicate leading `#` is dropped,
+// and every other `#` becomes `##` so each page has exactly one <h1>.
+function stripLeadingH1() {
+  return (tree, file) => {
+    const { children } = tree;
+    const title = file.data?.astro?.frontmatter?.title?.trim();
+    const first = children.find(node => node.type !== "text" || node.value.trim());
+    if (title && first?.type === "heading" && first.depth === 1 && toString(first).trim() === title) {
+      children.splice(children.indexOf(first), 1);
+    }
+    for (const node of children) if (node.type === "heading" && node.depth === 1) node.depth = 2;
+  };
+}
+
+// Wide tables scroll inside their own box instead of overflowing the page.
+function wrapTables() {
+  return tree => {
+    visit(tree, "element", (node, index, parent) => {
+      if (node.tagName !== "table" || parent.tagName === "div" && parent.properties?.className?.includes("table-wrap")) return;
+      parent.children[index] = { type: "element", tagName: "div", properties: { className: ["table-wrap"] }, children: [node] };
+    });
+  };
+}
+
 // `auto` lets lazy images use their laid-out width. Browsers without it fall back to the column,
 // capped at the widest reader width (see --article-width and --gutter in global.css).
 const articleSizes = "auto, (min-width: 1008px) 960px, calc(100vw - 48px)";
@@ -86,8 +111,8 @@ export default defineConfig({
   markdown: {
     shikiConfig: { theme: "catppuccin-latte", transformers: [syntax, code()] },
     processor: unified({
-      remarkPlugins: [remarkMath, remarkAlert, diagrams],
-      rehypePlugins: [rehypeKatex, validateMarkdown, articleImages],
+      remarkPlugins: [remarkMath, remarkAlert, diagrams, stripLeadingH1],
+      rehypePlugins: [rehypeKatex, validateMarkdown, articleImages, wrapTables],
     }),
   },
   vite: { plugins: [tailwind()] },

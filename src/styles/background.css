@@ -14,7 +14,7 @@ body::before {
   opacity: var(--strength, .55);
 }
 body:has(.reading-page)::before {
-  mask-image: linear-gradient(to right, black, #0001 28% 72%, black);
+  mask-image: linear-gradient(90deg, #000 24%, #0000 31% 69%, #000 76%);
 }
 html[data-background=dots] body::before,
 html:is(:not([data-background]),[data-background=auto]) body[data-layout=list]::before { background: var(--dots); }
@@ -35,7 +35,7 @@ html:is(:not([data-background]),[data-background=auto]) body:has([data-category=
 }
 @media (max-width: 760px) {
   body::before { opacity: calc(var(--strength, .55) * .55); }
-  body:has(.reading-page)::before { mask-image: linear-gradient(to right, #0009, #0003 20% 80%, #0009); }
+  body:has(.reading-page)::before { mask-image: linear-gradient(90deg, #0008 0%, #0000 16% 84%, #0008 100%); }
 }
 html[data-background=plain] body::before, body:has(.reader[data-focus=true])::before { content: none; }
 @media print { body::before, #preferences { display: none; } }

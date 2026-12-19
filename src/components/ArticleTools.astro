@@ -4,17 +4,21 @@ import "remark-github-blockquote-alert/alert.css";
 <style is:global>
   article .katex { font-size: 1.08em; color: inherit; }
   article .katex-display { overflow-x: auto; overflow-y: hidden; padding-block: 3px; }
-  article img[src^="data:image/svg"] { background: white; padding: .75rem; }
+  article img[src^="data:image/svg"] { background: white; padding: .75rem; border: 1px solid var(--edge); border-radius: var(--panel-radius); }
+  html.dark article img[src^="data:image/svg"] { background: transparent; border-color: transparent; border-radius: var(--panel-radius); filter: invert(0.92) hue-rotate(180deg); }
   article .markdown-alert-title { gap: .5rem; font-family: var(--font-sans); }
-  article .code { position: relative; }
-  article .code > pre { padding-top: 2.8rem; }
-  article .code::before, article .code-copy {
-    position: absolute; top: .5rem; padding: .1rem .6rem; font: .8rem/1.6 var(--font-sans);
+  article .code { border: 1px solid var(--edge); border-radius: var(--panel-radius); background: var(--surface); overflow: hidden; margin-block: 1.5em; }
+  article .code-head {
+    display: flex; align-items: center; justify-content: space-between; gap: .75rem;
+    padding: .4rem .6rem .4rem .9rem; border-bottom: 1px solid var(--edge); background: var(--surface);
   }
-  article pre.astro-code { background: var(--surface) !important; color: var(--text) !important; border: 1px solid var(--edge); }
-  article .code::before { content: attr(data-lang); left: .5rem; color: var(--muted); }
-  article .code-copy { right: .5rem; color: var(--accent); background: var(--tint); min-height: 1.85rem; }
-  article .code-copy:hover { background: var(--selected); }
+  article .code-lang { font: 600 .68rem/1 var(--font-sans); text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
+  article .code button.code-copy {
+    min-height: 1.75rem; padding: .2rem .6rem; font: 500 .75rem/1 var(--font-sans);
+    color: var(--muted); background: var(--base); border: 1px solid var(--edge);
+  }
+  article .code button.code-copy:hover { background: var(--tint); color: var(--accent); border-color: var(--accent); }
+  article pre.astro-code { background: var(--surface) !important; color: var(--text) !important; border: 0; border-radius: 0; margin: 0; tab-size: 2; }
   /* Lines are blocks, so the newlines between them collapse instead of leaving blank lines. */
   article pre.astro-code code { white-space: normal; }
   article pre.astro-code .line { display: block; min-height: 1lh; white-space: pre; }
@@ -31,30 +35,46 @@ import "remark-github-blockquote-alert/alert.css";
   /* Matches `fold` in the script. Only JavaScript folds; print and plain HTML show every line. */
   article pre[data-folded] .line:nth-child(n+31) { display: none; }
   article .code-fold {
-    display: block; width: 100%; padding: .3rem .75rem; color: var(--muted);
-    font: .8rem/1.6 var(--font-sans); border: 1px solid var(--edge); border-top: 0;
-    border-radius: 0 0 var(--panel-radius) var(--panel-radius);
+    display: block; width: 100%; padding: .35rem .75rem; color: var(--muted);
+    font: .8rem/1.6 var(--font-sans); background: var(--surface);
+    border: 0; border-top: 1px solid var(--edge); border-radius: 0;
   }
   article .code-fold:hover { color: var(--accent); background: var(--tint); }
-  article .code:has(.code-fold) > pre { border-bottom: 0; border-radius: var(--panel-radius) var(--panel-radius) 0 0; }
   article .markdown-alert {
     --color-accent-fg: var(--blue); --color-accent-emphasis: var(--blue);
     --color-success-fg: var(--green); --color-success-emphasis: var(--green);
     --color-attention-fg: var(--amber); --color-attention-emphasis: var(--amber);
     --color-danger-fg: var(--red); --color-danger-emphasis: var(--red);
     --color-done-fg: var(--accent); --color-done-emphasis: var(--accent);
+    border-left-width: 3px;
+    background: color-mix(in srgb, var(--alert-color, var(--blue)) 8%, var(--base));
   }
+  article .markdown-alert-note { --alert-color: var(--blue); }
+  article .markdown-alert-tip { --alert-color: var(--green); }
+  article .markdown-alert-important { --alert-color: var(--accent); }
+  article .markdown-alert-warning { --alert-color: var(--amber); }
+  article .markdown-alert-caution { --alert-color: var(--red); }
   article :is(h1,h2,h3,h4,h5,h6) { position: relative; }
-  article .heading-anchor { position: absolute; right: 100%; top: 0; width: 1.5rem; color: var(--accent); font-weight: 400; font-size: 1rem; line-height: 1.8; }
+  article .heading-anchor {
+    position: absolute; right: 100%; top: 50%; transform: translateY(-50%);
+    display: inline-flex; align-items: center; justify-content: center; width: 1.5rem; height: 1.5rem;
+    color: var(--accent); font-weight: 400; font-size: 1rem;
+  }
   article .heading-anchor::before { content: "#"; }
   article .heading-anchor[data-status]::before { content: attr(data-status); font-size: .8rem; }
   @media (hover: hover) {
-    article :not(:hover) > .heading-anchor:not(:focus,[data-status]) { opacity: 0; }
+    article :not(:hover) > .heading-anchor:not(:focus-visible,[data-status]) { opacity: 0; }
+  }
+  @media (hover: none) {
+    article .heading-anchor {
+      position: static; display: inline-flex; transform: none; width: auto; height: auto;
+      margin-left: .35rem; opacity: .38; font-size: .85em; vertical-align: middle;
+    }
   }
   :is(.medium-zoom-overlay, .medium-zoom-image--opened) { z-index: 60; }
   @media print {
-    article .code::before, article .code button, .medium-zoom-overlay, .medium-zoom-image--opened { display: none; }
-    article .code pre { padding-top: .8em; }
+    article .code-head, article .code button, .medium-zoom-overlay, .medium-zoom-image--opened { display: none; }
+    article .code { overflow: visible; }
     article pre[data-folded] .line:nth-child(n+31) { display: block; }
     article pre.astro-code .line { white-space: pre-wrap; }
   }
@@ -84,20 +104,30 @@ import "remark-github-blockquote-alert/alert.css";
     return button;
   }
 
-  function copyButton(label: string, text: () => string, anchor = false) {
+  let liveTimer: number | undefined;
+  function announce(live: HTMLElement, message: string) {
+    live.textContent = message;
+    window.clearTimeout(liveTimer);
+    liveTimer = window.setTimeout(() => { live.textContent = ""; }, 1000);
+  }
+
+  function copyButton(live: HTMLElement, label: string, text: () => string, anchor = false) {
     const button = document.createElement("button");
     button.setAttribute("aria-label", label);
     button.className = anchor ? "heading-anchor" : "control code-copy";
     button.textContent = anchor ? "" : "Copy";
+    let timer: number | undefined;
     button.onclick = async () => {
       try {
         await navigator.clipboard.writeText(text());
         if (anchor) button.dataset.status = "✓";
         else button.textContent = "Copied";
+        announce(live, anchor ? "Heading link copied" : "Code copied");
       } catch {
         window.prompt("Copy manually", text());
       }
-      setTimeout(() => {
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => {
         delete button.dataset.status;
         if (!anchor) button.textContent = "Copy";
       }, 1500);
@@ -106,10 +136,15 @@ import "remark-github-blockquote-alert/alert.css";
   }
 
   document.addEventListener("astro:page-load", () => {
-    const article = document.querySelector("article[data-post]");
+    const article = document.querySelector<HTMLElement>("article[data-post]");
     if (!article) return;
+    const live = document.createElement("div");
+    live.className = "sr-only";
+    live.setAttribute("aria-live", "polite");
+    live.dataset.copyStatus = "";
+    article.append(live);
     for (const heading of article.querySelectorAll(":is(h1,h2,h3,h4,h5,h6)[id]")) {
-      heading.append(copyButton("Copy heading link", () => {
+      heading.append(copyButton(live, "Copy heading link", () => {
         const url = new URL(location.href);
         url.hash = heading.id;
         return url.href;
@@ -120,10 +155,17 @@ import "remark-github-blockquote-alert/alert.css";
       for (const line of pre.querySelectorAll(".line:empty")) line.append(document.createElement("br"));
       const box = document.createElement("div");
       box.className = "code";
-      box.dataset.lang = pre.dataset.lang ?? pre.dataset.language ?? "text";
+      const label = pre.dataset.lang ?? pre.dataset.language ?? "text";
+      box.dataset.lang = label;
       pre.replaceWith(box);
-      box.append(pre);
-      if (reading.codeCopy) box.append(copyButton("Copy code", () => pre.textContent ?? ""));
+      const head = document.createElement("div");
+      head.className = "code-head";
+      const lang = document.createElement("span");
+      lang.className = "code-lang";
+      lang.textContent = label;
+      head.append(lang);
+      if (reading.codeCopy) head.append(copyButton(live, "Copy code", () => pre.textContent ?? ""));
+      box.append(head, pre);
       const more = pre.querySelectorAll(".line").length - fold;
       if (more > 0) box.append(foldButton(pre, more));
     }

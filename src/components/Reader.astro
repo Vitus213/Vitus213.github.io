@@ -69,6 +69,8 @@ const minutes = Math.max(1, Math.ceil(chinese / reading.chinesePerMinute + words
     </section>}
   </div>
 </div>
+<button id="back-to-top" type="button" class="control icon" aria-label="Back to top" hidden>↑</button>
+<div id="resume-pill" class="resume-pill" role="status" aria-live="polite" hidden><span>Resumed</span><button type="button" data-resume-top>Top</button><button type="button" data-resume-dismiss aria-label="Dismiss">×</button></div>
 <script>
   import "@lib/reader";
 </script>

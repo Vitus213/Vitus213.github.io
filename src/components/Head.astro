@@ -74,6 +74,20 @@ const schema = { "@context": "https://schema.org", url, description, image, name
         else if (input.name === "strength") input.value = root.style.getPropertyValue("--strength");
         else if (input.name !== "theme") input.checked = root.dataset[input.name] ? input.value === root.dataset[input.name] : input.defaultChecked;
       }
+      syncStrength();
+    }
+    function syncStrength() {
+      const val = root.style.getPropertyValue("--strength") || "0.55";
+      document.querySelectorAll("[data-strength-output]").forEach(output => {
+        output.textContent = Math.round(Number(val) * 100) + "%";
+      });
+      const plain = root.dataset.background === "plain";
+      document.querySelectorAll("#preferences [name=strength]").forEach(input => { input.disabled = plain; });
+      document.querySelectorAll("[data-strength-row]").forEach(row => {
+        row.classList.toggle("opacity-45", plain);
+        if (plain) row.setAttribute("aria-disabled", "true");
+        else row.removeAttribute("aria-disabled");
+      });
     }
     function setTheme(value) {
       localStorage.theme = value;
@@ -92,6 +106,7 @@ const schema = { "@context": "https://schema.org", url, description, image, name
       else root.dataset[name] = value;
       localStorage.setItem("reader:" + name, value);
       if (name === "align") document.dispatchEvent(new Event("reader:align"));
+      if (name === "background" || name === "strength") syncStrength();
     });
     document.addEventListener("click", event => {
       const button = event.target.closest("[data-theme]");

@@ -1,7 +1,7 @@
 #progress { position: fixed; inset: 0 0 auto; height: 3px; background: var(--accent); transform: scaleX(0); transform-origin: left; z-index: 40; }
 .reading-page { width: 100%; max-width: var(--page-width); margin: 0 auto; padding: 3rem var(--gutter) 5rem; }
 .reader {
-  --line: color-mix(in srgb, currentColor 15%, transparent);
+  --line: var(--edge);
   display: grid;
   justify-content: center;
   align-items: start;
@@ -9,7 +9,7 @@
   column-gap: var(--gap);
 }
 .reader[data-focus=true] .rail { display: none; }
-.paper { min-width: 0; overflow-wrap: anywhere; }
+.paper { min-width: 0; overflow-wrap: break-word; }
 .crumbs, .meta, .adjacent { display: flex; align-items: baseline; flex-wrap: wrap; gap: .5rem 1rem; font-size: .875rem; }
 .crumbs { margin-bottom: 1.6rem; }
 .crumbs span { opacity: .35; }
@@ -19,40 +19,65 @@ article[data-post] { font-size: var(--font-size); line-height: 1.9; }
 article[data-post] :is(h1,h2,h3,h4) { line-height: 1.45; text-wrap: pretty; }
 article[data-post] li > p { margin-block: .4em; }
 article[data-post] blockquote > p { margin-block: .75em; }
+article[data-post] :is(p, li, blockquote) {
+  text-autospace: normal; text-spacing-trim: trim-start; line-break: strict;
+  hanging-punctuation: first allow-end last; text-wrap: pretty;
+}
+article[data-post] h2 { margin-block-start: 2.4em; margin-block-end: 0.65em; letter-spacing: -0.01em; }
+article[data-post] :is(h3, h4) { margin-block-start: 1.9em; margin-block-end: 0.55em; }
 article[data-post] pre { font-size: .88em; line-height: 1.65; }
 article[data-post] :is(img,pre) { border-radius: var(--panel-radius); }
 article[data-post] .markdown-alert { border-radius: 0 var(--radius) var(--radius) 0; }
 .meta a { background: var(--tint); min-height: 30px; padding: .25rem .6rem; }
 .meta a:hover { background: var(--selected); }
-article[data-post] blockquote { font-style: normal; }
+article[data-post] blockquote { font-style: normal; color: var(--muted); border-left-width: 3px; }
 article[data-post] blockquote p::before, article[data-post] blockquote p::after { content: none; }
 .adjacent, .related { margin-top: 3rem; padding-top: 1.5rem; border-top: 1px solid var(--line); }
 .adjacent > a { flex: 1; }
 .related { display: grid; gap: .75rem; }
 .rail { font-size: .875rem; margin-bottom: 1rem; min-width: 0; }
 .rail summary { font-weight: 600; padding: .5rem .65rem; }
-.rail nav { overflow: auto; max-height: min(50vh, 30rem); scrollbar-width: thin; overscroll-behavior: contain; }
+.rail nav {
+  overflow: auto; max-height: min(50vh, 30rem); overscroll-behavior: contain;
+  scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--muted) 35%, transparent) transparent;
+}
 .reader .rail nav a {
-  display: block; color: color-mix(in srgb, currentColor 74%, transparent);
-  padding: .45rem .75rem; overflow-wrap: anywhere;
+  display: block; color: var(--muted); font-weight: 500;
+  border-left: 2px solid transparent; padding: .45rem .75rem;
+  border-radius: 0 var(--radius) var(--radius) 0; overflow-wrap: break-word;
 }
-.reader .rail nav a:is(:hover,[aria-current]) {
-  color: var(--accent); background: var(--tint);
-}
-.reader .rail nav a[aria-current] { background: var(--selected); font-weight: 600; }
+.reader .rail nav a:hover { color: var(--accent); background: var(--tint); }
+.reader .rail nav a[aria-current] { color: var(--accent); background: var(--tint); border-left-color: var(--accent); font-weight: 500; }
 .reader .rail nav a[data-depth="2"] { padding-left: 1.25rem; }
 .reader .rail nav a[data-depth="3"] { padding-left: 1.75rem; font-size: .82rem; }
+#back-to-top {
+  position: fixed; right: max(1rem, var(--gutter)); bottom: 1.5rem; z-index: 30;
+  background: var(--surface); border: 1px solid var(--edge); color: var(--muted);
+  box-shadow: 0 4px 14px color-mix(in srgb, var(--text) 8%, transparent);
+}
+#back-to-top:hover { background: var(--tint); color: var(--accent); border-color: var(--accent); }
+#back-to-top[hidden], #resume-pill[hidden] { display: none; }
+.resume-pill {
+  position: fixed; right: max(1rem, var(--gutter)); bottom: 4.5rem; z-index: 30;
+  display: inline-flex; align-items: center; gap: .5rem; padding: .35rem .6rem .35rem .8rem;
+  font-size: .8rem; color: var(--muted); background: var(--surface);
+  border: 1px solid var(--edge); border-radius: 999px;
+  box-shadow: 0 4px 14px color-mix(in srgb, var(--text) 10%, transparent);
+}
+.resume-pill button { color: var(--accent); font-weight: 500; padding: .1rem .35rem; border-radius: 999px; }
+.resume-pill button[data-resume-dismiss] { color: var(--muted); }
+.resume-pill button:hover { background: var(--tint); color: var(--accent); }
 @media (max-width: 1199px) {
+  .rail { background: var(--base); border-bottom: 1px solid var(--edge); margin-bottom: 0; }
   .outline-nav {
     position: sticky; top: var(--header-offset); z-index: 10; background: var(--base);
-    border-bottom: 1px solid var(--line);
+    border-bottom: 1px solid var(--edge);
   }
+  .reader:has(.rail) .paper { padding-top: 1.5rem; }
   html:has(.outline-nav) { scroll-padding-top: calc(var(--header-offset) + 60px); }
 }
 @media (max-width: 639px) {
   .reading-page { padding-top: 1.25rem; }
-  .rail { border-bottom: 1px solid var(--line); }
-  .paper { padding-top: 1rem; }
   .adjacent { flex-direction: column; }
 }
 @media (min-width: 1200px) {
@@ -81,7 +106,7 @@ article[data-post] blockquote p::before, article[data-post] blockquote p::after 
 }
 @media print {
   html, body, article[data-post], article[data-post] * { color-scheme: light; background: white !important; color: black !important; }
-  header, footer, .rail, .crumbs, .adjacent, .related, #progress, button, dialog, #preferences { display: none !important; }
+  header, footer, .rail, .crumbs, .adjacent, .related, #progress, #back-to-top, #resume-pill, button, dialog, #preferences { display: none !important; }
   .reader, .reading-page { display: block; padding: 0; }
   article[data-post] { font-size: 11pt; }
   article[data-post] pre { white-space: pre-wrap; overflow-wrap: anywhere; }
