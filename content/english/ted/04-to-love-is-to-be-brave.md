@@ -7,8 +7,7 @@ tags: ["学习笔记", "TED"]
 category: "TED"
 ---
 
-
-# To love is to be brave 
+## To love is to be brave
 
 > 有一说一，听了这么久，断断续续的听，还是听不来，太痛苦了，1550词的原稿，这不是纯纯阶级+n！
 
@@ -18,9 +17,9 @@ Auditor Kelly Corrigan
 >
 >[双语字幕](https://www.bilibili.com/video/BV1WM4m127qZ/)
 
-## Summary
+### Summary
 
-Family life often requires extraordinary bravery,from **navigating** the daily challenges to surviving the unexpected **crises**(crisis->crises). 
+Family life often requires extraordinary bravery,from **navigating** the daily challenges to surviving the unexpected **crises**(crisis->crises).
 
 **profound** wisdom and seven key words to help you focus in on what matters most!
 
@@ -38,7 +37,7 @@ Malta Tunisia Sicily
 
 It was like a little booklet of **perforated**(Something have many holes or a hole on it )
 
-some **expired**(It can no longer be legally used) **antibiotics**(a drug that is used to kill bacteria and cure infections) 
+some **expired**(It can no longer be legally used) **antibiotics**(a drug that is used to kill bacteria and cure infections)
 
 **nanny**(A woman whose job is to take care of the children)
 
@@ -70,11 +69,11 @@ you just pick up a weapon with your ripped pecs and ropey veins and start slayin
 
 **afflicted**(to affect someone in a difficult way,make them suffer)
 
-**gritty**(show the determination and courage) **endurance**(the ablity to continue to do something ) types 
+**gritty**(show the determination and courage) **endurance**(the ablity to continue to do something ) types
 
 The Two Things brave don't do:
 
-1. 
+1.
 
 2. hide ,leave inside work or hobbies
 
@@ -82,9 +81,7 @@ burpy and farty(打嗝和放屁)
 
 **humiliating**(make embrassment and ashamed) history
 
-
-
-## Article
+### Article
 
 This is for my mom, even though when I called her to say, "Hey, have you heard of TED, T-E-D?" She said, "Oh my God, Kelly, it's not another virus, is it?"
 
@@ -106,9 +103,7 @@ And some expired antibiotics my mom made me bring.
 
 And then, running out of money, I landed as a nanny for two kids, four and seven, who had just lost their mom. I moved into their house, so I could cover things on the three days a week their dad worked as a flight attendant for Qantas. I smeared sunblock on their noses and Vegemite on their toast. I read them to sleep at night, I cleaned the counters.
 
-
-
-The heavy lifting was left for the truly brave, a man who organized his emotions and answered the hardest questions, such that his kids and hers could feel a modicum of safety in a patently unsafe world. 
+The heavy lifting was left for the truly brave, a man who organized his emotions and answered the hardest questions, such that his kids and hers could feel a modicum of safety in a patently unsafe world.
 
 Questions like "what is cremation?" And "what happens to us if you die?" And so it is that I stood witness to the unphotographable, unmeasurable bravery of some guy named Jim in Sydney, Australia. And over the years since, I find I just can't stop cataloging these Olympic achievements in family life.
 
@@ -122,23 +117,23 @@ Were made weird and uneven by a surgeon's knife. Here's a surprise. My friend's 
 
 I've interviewed 228 people for my PBS show and my podcast, people with huge careers, Grammys and Pulitzers and NBA championships. And I listened to their stories and I'm duly impressed.
 
-But I'll tell you the ones they know the best. The ones they can't tell without choking up. The moment when Bryan Stevenson's grandmother, or Steve Kerr's father, or Samantha Power's stepfather, or Cecile Richards’ mom, was right there with the right words or the right silence at the right moment.This bravery I'm talking about might even be better understood if you look at the smaller moments of injury in family life when there's not really an answer, or it might be your fault, or it might remind you of something you'd rather forget. Or because people are so suggestible and the wrong tone or expression or phrasing might somehow make things worse. Say your kid was dropped from a group text. 
+But I'll tell you the ones they know the best. The ones they can't tell without choking up. The moment when Bryan Stevenson's grandmother, or Steve Kerr's father, or Samantha Power's stepfather, or Cecile Richards’ mom, was right there with the right words or the right silence at the right moment.This bravery I'm talking about might even be better understood if you look at the smaller moments of injury in family life when there's not really an answer, or it might be your fault, or it might remind you of something you'd rather forget. Or because people are so suggestible and the wrong tone or expression or phrasing might somehow make things worse. Say your kid was dropped from a group text.
 
 They were in it, they mattered, they belonged, and then, poof. Or your husband blew the big deal at work, or your mom won't wear the diapers that would really help her get through mahjong on Wednesdays.
 
 (Laughter)
 
-And how should we calibrate the exquisite bravery to respond productively when someone in our family looks at us and says, "Do I know you?" "I weigh myself before and after every meal," "I hear voices," "I steal," "I'm using again," "He raped me," "She says I raped her," "I cut myself," "I bought a gun," "I stopped taking the medication," "I can't stop making online bets." "Sometimes I wonder if more life is really worth all this effort." Bravery is the great guts to move closer to the wound, as composed as a war nurse holding eye contact and saying these seven words: 
+And how should we calibrate the exquisite bravery to respond productively when someone in our family looks at us and says, "Do I know you?" "I weigh myself before and after every meal," "I hear voices," "I steal," "I'm using again," "He raped me," "She says I raped her," "I cut myself," "I bought a gun," "I stopped taking the medication," "I can't stop making online bets." "Sometimes I wonder if more life is really worth all this effort." Bravery is the great guts to move closer to the wound, as composed as a war nurse holding eye contact and saying these seven words:
 
-Tell me more. What else? Go on. 
+Tell me more. What else? Go on.
 
-That's how the brave shine, that's all they do. 
+That's how the brave shine, that's all they do.
 
-They say, "Tell me more. What else? Go on." 
+They say, "Tell me more. What else? Go on."
 
-Even if they're scared of what might happen next, even if they have no training or experience to prepare them for this moment. Even if it's late and they have an early flight. Here's two things the brave don't do. They don't take over and become the hero 
+Even if they're scared of what might happen next, even if they have no training or experience to prepare them for this moment. Even if it's late and they have an early flight. Here's two things the brave don't do. They don't take over and become the hero
 
-like it's a battle and the moves are so obvious. You just pick up a weapon with your ripped pecs and ropey veins and start slaying. In families, bravery is mostly just sitting there. With a posture that communicates "I can hear anything you want to tell me." And a nice warm face of love that says, "This is so hard, 
+like it's a battle and the moves are so obvious. You just pick up a weapon with your ripped pecs and ropey veins and start slaying. In families, bravery is mostly just sitting there. With a posture that communicates "I can hear anything you want to tell me." And a nice warm face of love that says, "This is so hard,
 
 but you will figure it out."
 
@@ -160,7 +155,7 @@ And I think it's a miracle that man stays with me. But, you know, he's not untou
 
 (Laughter)
 
-And that's just the physical. I mean, who here hasn't wanted to be with someone 
+And that's just the physical. I mean, who here hasn't wanted to be with someone
 
 who hasn't seen us eating on the toilet or bitching at the Comcast guy?
 
@@ -180,9 +175,9 @@ The final act then of the truly brave is leaning back and letting them go. The r
 
 Maybe not even thanks. The reward is a full human experience, complete with all the emotions at maximum dosage, where we have been put to great use and found an other-centric love that is complete in its expression and its transmission. The reward is to end up soft and humble, empty and in awe, knowing that of all the magnificence we have beheld from cradle to grave, the most eye-popping was interpersonal.
 
-So here's to anyone who notices and reads between the lines, who asks the right questions, but not too many, who takes notes at the doctor's office and wipes butts, young and old, who listens, holds and stays. We, who, untrained and always a little off-guard, still dare to do love. 
+So here's to anyone who notices and reads between the lines, who asks the right questions, but not too many, who takes notes at the doctor's office and wipes butts, young and old, who listens, holds and stays. We, who, untrained and always a little off-guard, still dare to do love.
 
-To be love. 
+To be love.
 
 That's brave.
 

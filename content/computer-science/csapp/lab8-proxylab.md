@@ -8,23 +8,20 @@ tags: ["学习笔记", "CSAPP"]
 category: "CSAPP"
 ---
 
-
 > 这三章基础特别薄弱，对着答案做的lab，需要认真研究，花费更多时间思考！
 
-# ProxyLab
+## ProxyLab
 
+### 课本知识研读
 
-
-## 课本知识研读
-
-### Chapter 10 System-Level I/O
+#### Chapter 10 System-Level I/O
 
 - Unix I/O functions
 
 - Standard I/O functions
 - Rio_functions
 
-![image-20240819162957109](https://cdn.jsdelivr.net/gh/zhzvite/picgoroom@img/img/202408191629012.png)
+![Unix、标准库和 Rio 输入输出接口](./assets/lab8-proxylab-01.webp)
 
 Use the standard I/O functions whenever possible
 
@@ -36,19 +33,19 @@ Use the Rio functions for I/O on network sockets.---Application processes commun
 
 Because of some incompatible restrictions on Standard I/O and network files,Unix i/o rather than standard I/O should be used for network applications
 
-### Chapter 11 Network Programming
+#### Chapter 11 Network Programming
 
 Some Important Functions:
 
 > The Client and Sever overview
 
-![image-20240819173003018](https://cdn.jsdelivr.net/gh/zhzvite/picgoroom@img/img/202408191737045.png)
+![客户端与服务器的套接字调用顺序](./assets/lab8-proxylab-02.webp)
 
-#### Tiny Sever测试
+##### Tiny Sever测试
 
 我们打开Lab文件内容，cd到`tiny`文件夹，随便试一个端口，例如`./tiny 1435`,由于我是在docker中做实验，所以我直接访问`localhost：1435`就能得到如下界面
 
-![image-20240819173752780](https://cdn.jsdelivr.net/gh/zhzvite/picgoroom@img/img/202408191737587.png)
+![浏览器访问 Tiny 服务器首页](./assets/lab8-proxylab-03.webp)
 
 输入以下网址能传入参数，调用`cgi-bin`中的文件`adder`执行加法并返回结果
 
@@ -56,13 +53,11 @@ Some Important Functions:
 http://localhost:1435/cgi-bin/adder?1243&342
 ```
 
-![image-20240819174121202](https://cdn.jsdelivr.net/gh/zhzvite/picgoroom@img/img/202408191741326.png)
+![CGI 加法程序的计算结果](./assets/lab8-proxylab-04.webp)
 
 如果访问不存在的文件就会触发：
 
-
-
-![image-20240819174320549](https://cdn.jsdelivr.net/gh/zhzvite/picgoroom@img/img/202408191743925.png)
+![Tiny 服务器返回的 404 页面](./assets/lab8-proxylab-05.webp)
 
 注意：在文件中储存语言txt类型文件以`html`的格式存储，故会有大量的`html`符号。
 
@@ -70,13 +65,13 @@ http://localhost:1435/cgi-bin/adder?1243&342
 
 [参考链接](https://www.cnblogs.com/yfceshi/p/7401085.html)
 
-#### Tiny源码分析
+##### Tiny源码分析
 
 所以我们就要分析一下在课本中最后给类tiny sever的每一个function，在这里会进行部分的注解便于我和读者理解
 
 输入:client->Sever
 
-example: 
+example:
 
 ```
 Host Port
@@ -95,7 +90,7 @@ version: HTTP/1.0
 
 main程序
 
-control functions 
+control functions
 
 ```c++
 int main(int argc, char **argv) 
@@ -123,7 +118,7 @@ int main(int argc, char **argv)
 }
 ```
 
-doit 
+doit
 
 handle one HTTP request/response transaction
 
@@ -241,7 +236,7 @@ serve_static
 
 静态内容直接访问输出即可
 
-copy a file back to the client 
+copy a file back to the client
 
 ```c++
 void serve_static(int fd, char *filename, int filesize)
@@ -348,19 +343,17 @@ void clienterror(int fd, char *cause, char *errnum,
 }
 ```
 
-
-
-### Chapter 12 Concurrent Programming 
+#### Chapter 12 Concurrent Programming
 
 了解下锁和多线程，读者所，写者锁的内容即可。我还没读，只有浅显的了解。
 
-## Lab
+### Lab
 
-### 环境调试
+#### 环境调试
 
 1. Docker 中容器开启多个终端会话
 
-[参考链接]([Docker :如何为一个正在运行的容器启动多个控制台/终端？-腾讯云开发者社区-腾讯云 (tencent.com)](https://cloud.tencent.com/developer/ask/sof/114053010))
+[如何为正在运行的 Docker 容器启动多个终端？](https://cloud.tencent.com/developer/ask/sof/114053010)
 
 ```bash
 docker ps -a
@@ -382,19 +375,19 @@ Telnet localhost port
 GET /home.html HTTP 1.0
 ```
 
-### 目标总览
+#### 目标总览
 
 >In this lab, you will write a simple HTTP proxy that caches web objects. For the first part of the lab, you will set up the proxy to accept incoming connections, read and parse requests, forward requests to web servers, read the servers’ responses, and forward those responses to the corresponding clients. This first part will involve learning about basic HTTP operation and how to use sockets to write programs that communicate over network connections. In the second part, you will upgrade your proxy to deal with multiple concurrent connections. This will introduce you to dealing with concurrency, a crucial systems concept. In the third and last part, you will add caching to your proxy using a simple main memory cache of recently accessed web content.、
 
 这次要做的就是接受client的请求并分析转发后给sever，再把得到的数据转发个client。
 
-### Part1
+#### Part1
 
 **Implementing a sequential web proxy**
 
 这是在脚本中分别调用PROXY和TINY的命令。
 
-![image-20240819181935660](https://cdn.jsdelivr.net/gh/zhzvite/picgoroom@img/img/202408191819502.png)
+![终端中启动代理的命令](./assets/lab8-proxylab-06.webp)
 
 实现顺序web代理
 
@@ -450,13 +443,13 @@ Proxy->Tiny Sever
 >Note that all lines in an HTTP request end with a carriage return, ‘\r’, followed by a newline, ‘\n’. Also
 >important is that every HTTP request is terminated by an empty line: "\r\n".
 
-#### 1. `main`
+##### 1. `main`
 
 **Purpose**: The entry point of the program. It initializes the server, listens for incoming connections, and handles each request.
 
 **Implementation**:
 - **Command-Line Argument Check**:
-  
+
   ```c
   if(argc != 2) {
       fprintf(stderr, "usage: %s <port>\n", argv[0]);
@@ -464,7 +457,7 @@ Proxy->Tiny Sever
   }
   ```
   Ensures the user has provided exactly one argument (the port number). If not, it prints a usage message and exits the program.
-  
+
 - **Open Listening Socket**:
   ```c
   listenfd = Open_listenfd(argv[1]);
@@ -472,7 +465,7 @@ Proxy->Tiny Sever
   Initializes a listening socket on the specified port.
 
 - **Main Loop**:
-  
+
   ```c
   while(1) {
       clientlen = sizeof(clientaddr);
@@ -485,7 +478,7 @@ Proxy->Tiny Sever
   ```
   Continuously accepts connections from clients. For each accepted connection, it prints the client’s address, calls `handleRequest` to process the request, and then closes the connection.
 
-#### 2. `handleRequest`
+##### 2. `handleRequest`
 
 **Purpose**: Handles HTTP requests from clients, forwards them to the target server, and sends the response back to the client.
 
@@ -517,18 +510,18 @@ Proxy->Tiny Sever
       buf[pos - buf + strlen("HTTP/1.1") - 1] = '0';
   }
   ```
-  
+
   Converts the HTTP version from 1.1 to 1.0.
-  
+
 - **Parse Request Line**:
-  
+
   ```c
   parseLine(buf, host, port, method, uri, version, filename);
   ```
   Parses the request line to extract HTTP method, URI, version, host, port, and filename.
-  
+
 - **Check Method**:
-  
+
   ```c
   if (strcasecmp(method, "GET")) {
       clientError(fd, method, "501", "Not Implemented", "Tiny does not implement this method");
@@ -536,15 +529,15 @@ Proxy->Tiny Sever
   }
   ```
   Checks if the HTTP method is GET. If not, it sends a 501 Not Implemented error response and returns.
-  
+
 - **Build and Send Request**:
-  
+
   ```c
   int rv = MakeClientRequest(&rio, clientRequest, host, port, method, uri, version, filename);
   if (rv == 0) return;
   ```
   Calls `MakeClientRequest` to format the request for the target server. If formatting fails, it returns.
-  
+
 - **Handle Server Response**:
   ```c
   int clientfd = Open_clientfd(hostName, port);
@@ -559,20 +552,20 @@ Proxy->Tiny Sever
   ```
   Opens a connection to the target server, sends the formatted request, and then reads the response from the server and writes it back to the client.
 
-#### 3. `MakeClientRequest`
+##### 3. `MakeClientRequest`
 
 **Purpose**: Constructs the HTTP request to be sent to the target server based on the client’s request.
 
 **Implementation**:
 - **Initialize Request**:
-  
+
 - 注意换行符是`\r\n`
-  
+
   ```c
   sprintf(clientRequest, "GET %s HTTP/1.0\r\n", fileName);
   ```
   Initializes the request with the method (GET), the file name, and HTTP version 1.0.
-  
+
 - **Read and Process Headers**:
   ```c
   n = Rio_readlineb(rio, buf, MAXLINE);
@@ -600,14 +593,14 @@ Proxy->Tiny Sever
   if (ProxyConnection == 0) sprintf(buf, "Proxy-Connection: close\r\n"); strcat(clientRequest, buf);
   ```
   Adds missing headers like `Host`, `User-Agent`, `Connection`, and `Proxy-Connection` if they were not provided by the client.
-  
+
 - **Terminate Request**:
   ```c
   strcat(clientRequest, "\r\n");
   ```
   Adds a terminator for the HTTP request to indicate the end of the request headers.
 
-#### 4. `replaceHTTPVersion`
+##### 4. `replaceHTTPVersion`
 
 **Purpose**: Replaces HTTP version 1.1 with 1.0 in the request line.
 
@@ -621,7 +614,7 @@ Proxy->Tiny Sever
   ```
   Searches for "HTTP/1.1" in the buffer and replaces it with "HTTP/1.0".
 
-#### 5. `parseLine`
+##### 5. `parseLine`
 
 **Purpose**: Parses the request line to extract method, URI, version, host, port, and filename.
 
@@ -633,9 +626,9 @@ Proxy->Tiny Sever
   Uses `sscanf` to extract the HTTP method, URI, and version from the request line.
 
 - **Extract Host, Port, and Filename**:
-  
+
 - `WEB_PREFIX="http://"`
-  
+
   ```c
   char *hostp = strstr(uri, WEB_PREFIX) + strlen(WEB_PREFIX);
   char *slash = strstr(hostp, "/");
@@ -645,11 +638,11 @@ Proxy->Tiny Sever
   strncpy(port, colon + 1, slash - colon - 1);
   strcpy(filename, slash);
   ```
-  Extracts the host, port, and file path from the URI. 
-  
+  Extracts the host, port, and file path from the URI.
+
   the host include the port
 
-#### 6. `clientError`
+##### 6. `clientError`
 
 **Purpose**: Generates and sends an HTTP error response to the client.
 
@@ -678,7 +671,7 @@ Proxy->Tiny Sever
   ```
   Creates and sends the HTML content of the error page, including the error number, short message, and detailed message.
 
-#### 完整代码：
+##### 完整代码：
 
 ```c++
 #include "csapp.h"
@@ -885,17 +878,17 @@ void clienterror(int fd,char *cause,char *errnum, char *shortmsg, char *longmsg)
 }
 ```
 
-### PART II
+#### PART II
 
-#### 测试大坑：
+##### 测试大坑：
 
 Driver.sh的301行左右，要修正
 
-![image-20240818044744099](https://cdn.jsdelivr.net/gh/zhzvite/picgoroom@img/img/202408180454911.png)
+![代理功能测试输出](./assets/lab8-proxylab-07.webp)
 
 要有python程序执行nop-sever.py的脚本，需要使用`python --version`命令看自己的python是什么版本
 
-#### 代码大纲
+##### 代码大纲
 
 **主函数 (`main`)**：
 
@@ -934,7 +927,7 @@ Driver.sh的301行左右，要修正
 
 - 构建并发送一个标准的 HTTP 错误响应给客户端。
 
-#### 完整代码:
+##### 完整代码:
 
 ```c++
 #include "csapp.h"
@@ -1162,15 +1155,15 @@ void Clienterror(int fd,char *cause,char *errnum, char *shortmsg, char *longmsg)
 }
 ```
 
-### Part III
+#### Part III
 
 添加了一些cache即可
 
-#### 代码重点：
+##### 代码重点：
 
 读写cache其实就是给cache建立了一个数组，但是多线程读取写入的时候每次要记得上锁解锁。
 
-##### cache结构体
+###### cache结构体
 
 ```c++
 struct Cache{
@@ -1180,7 +1173,7 @@ struct Cache{
 };
 ```
 
-##### write_cache
+###### write_cache
 
 ```c++
 void writecache(char * buf,char *key){
@@ -1200,7 +1193,7 @@ void writecache(char * buf,char *key){
 }
 ```
 
-##### read_cache
+###### read_cache
 
 ```c++
 int readcache(int fd,char *uri){
@@ -1230,7 +1223,7 @@ int readcache(int fd,char *uri){
 }
 ```
 
-#### 完整代码
+##### 完整代码
 
 ```d
 #include "csapp.h"
@@ -1534,17 +1527,12 @@ void Clienterror(int fd,char *cause,char *errnum, char *shortmsg, char *longmsg)
 
 ```
 
+![代理实验最终测试结果](./assets/lab8-proxylab-08.webp)
 
-
-![image-20240818045547484](https://cdn.jsdelivr.net/gh/zhzvite/picgoroom@img/img/202408180455756.png)
-
-# 总结
+## 总结
 
 这是一场旷日持久的斗争！
 
 但是我学到了很多！
 
 感谢CMU 15-213 CSAPP!
-
-
-

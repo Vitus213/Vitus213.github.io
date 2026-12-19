@@ -8,7 +8,6 @@ tags: ["学习笔记", "CSAPP", "ECF"]
 category: "CSAPP"
 ---
 
-
 > **异常控制流(Exceptional Control Flow)**
 >
 > 网上的各种各样的辅助资料真的是太多太多太繁杂了，从学链接装载库的时候就感觉到了一点点，兴许也可能有我先看了一些书，然后又去看小土刀的解读，又去看别人的解读，又去看教授的讲解，很多不懂得还是不懂，懂得也开始变得不懂，而书本反倒没看，重心要进行调整，着重关注对书本的阅读，不去理会什么中文版英文版，那个看得懂就看哪一个，至于其他的资料，应该是要辅助书本的学习，书上不懂的再去查资料辅助学习，这样子才能系统学习。
@@ -21,11 +20,9 @@ category: "CSAPP"
 
 会在复盘知识框架的过程中添加自己不懂得/认为重要的点，辅助深刻理解shlab的知识点。
 
+## 知识框架
 
-
-# 知识框架
-
-## 8.1Exception
+### 8.1Exception
 
 Exception的分类
 
@@ -40,39 +37,25 @@ Exception的分类
 
 中断处理（Interrupt）：
 
-![image-20240425132916409](https://cdn.jsdelivr.net/gh/zhzvite/picgoroom@img/img/202404261326743.png)
+![中断处理后返回下一条指令](./assets/lab6-shlab-01.webp)
 
 陷阱处理（Trap)：
 
-![image-20240425144208070](https://cdn.jsdelivr.net/gh/zhzvite/picgoroom@img/img/202404261358886.png)
+![陷阱处理后返回下一条指令](./assets/lab6-shlab-02.webp)
 
-故障处理（Fault）：![image-20240425144245925](https://cdn.jsdelivr.net/gh/zhzvite/picgoroom@img/img/202404261358907.png)
+故障处理（Fault）：![故障处理后重试当前指令](./assets/lab6-shlab-03.webp)
 
 所有的printf，exit（0),这些系统调用函数都可以使用syscall标准的调用进行实现
 
+### 进程
 
+![进程虚拟地址空间布局](./assets/lab6-shlab-04.webp)
 
-## 进程
+### 8.3系统调用错误处理
 
-![image-20240425150737672](https://cdn.jsdelivr.net/gh/zhzvite/picgoroom@img/img/202404261358919.png)
+### 8.4进程控制
 
-## 8.3系统调用错误处理
-
-
-
-
-
-## 8.4进程控制
-
-
-
-
-
-
-
-## 8.5信号
-
-
+### 8.5信号
 
 习题8.8
 
@@ -162,9 +145,7 @@ int main(int argc, char **argv)
 
 在父进程中，`Fork()` 返回子进程的PID，随后父进程会阻塞所有信号（通过 `Sigprocmask(SIG_BLOCK, &mask_all, &prev_all);`），将子进程PID添加到作业列表（通过调用 `addjob(pid);`），然后恢复之前的信号掩码（通过 `Sigprocmask(SIG_SETMASK, &prev_all, NULL);`）。
 
-
-
-## 8.6 nonlocal jump
+### 8.6 nonlocal jump
 
 setjmp:调用一次，返回多次。
 
@@ -172,18 +153,14 @@ longjmp：调用一次，从不返回。（execve也是调用一次，从不返�
 
 能够从深层的函数嵌套中返回，不用一层一层的解开调用栈，所以他不是很安全，有点像goto类型语句
 
-
-
-
-
-## 8.7 Some Tools
+### 8.7 Some Tools
 
 STRACE: 打印一个正在运行的程序和它的子进程调用的每个系统调用的轨迹。对于好奇的学生而言，这是一个令人着迷的工具。用 -static 编译你的程序，能得到一个更干净的、不带有大量与共享库相关的输出的轨迹。
 PS: 列出当前系统中的进程（包括僵死进程）。
 TOP: 打印出关千当前进程资源使用的信息。
 PMAP: 显示进程的内存映射。
 
-# 辅助资料
+## 辅助资料
 
 [Lecture 14 Exceptional Control Flow Exceptions and Processes](https://www.bilibili.com/video/BV1iW411d7hd)
 
@@ -195,9 +172,9 @@ PMAP: 显示进程的内存映射。
 
 [shlab.dvi (cmu.edu)](http://csapp.cs.cmu.edu/3e/shlab.pdf)
 
-# Lab前瞻
+## Lab前瞻
 
-## Topic
+### Topic
 
 >• eval: Main routine that parses and interprets the command line. [70 lines]
 >
@@ -215,7 +192,7 @@ PMAP: 显示进程的内存映射。
 
 补全上面的函数，括号中的lines表示预计lines，补全完后make就行
 
-## The tsh Speciﬁcation
+### The tsh Speciﬁcation
 
 >Your tsh shell should have the following features:
 >
@@ -262,11 +239,11 @@ PMAP: 显示进程的内存映射。
 
 > 做这个lab的时候已经离读完本章过了七八天了，好像又忘得差不多了，真的很烦拉锯战。现在已经很多代码都看不懂了
 
-# Lab摸索
+## Lab摸索
 
 我们归根结底是要对`tsh.c`这个文件进行修改，让他起到一个shell的作用，我们只用不全eval那几个函数，一开始我们运行下tsh，输入`./tsh`会进入死循环，每次键入没有反应，阅读代码得知`ctrl-d`能结束程序。而tshref便是模范程序，tshref.out便是模范输出，我们照着trace文件序号从小到大一个一个实现就可以了，开工！
 
-## 错误处理包装函数
+### 错误处理包装函数
 
 ```c
 pid_t Fork(void);
@@ -342,9 +319,9 @@ int Sigsuspend(const sigset_t *set)
 }
 ```
 
-## 信号处理
+### 信号处理
 
-### SIGCHLD_handler
+#### SIGCHLD_handler
 
 在这个函数里面我们要处理`SIGCHLD`这个信号
 
@@ -382,7 +359,7 @@ void sigchld_handler(int sig)
 }
 ```
 
-### SIGINT_handler
+#### SIGINT_handler
 
 当接收到这个信号时，需要对所有在前台运行的进程将其状态变为STOP，通过kill函数来实现,即通过fgpid函数得到当前jobs中在前台的job的pid，然后把这个进程组kill掉，write_up中告诉我们使用kill函数时要用`-pid`来kill掉一整个进程组
 
@@ -404,7 +381,7 @@ void sigint_handler(int sig)
 }
 ```
 
-### SIGTSTP_handler
+#### SIGTSTP_handler
 
 这个和接受到sigint信号的函数差别不大
 
@@ -425,7 +402,7 @@ void sigtstp_handler(int sig)
 }
 ```
 
-## waitfg
+### waitfg
 
 阻塞所有的进程，直到前台进程结束/被终止/停止
 
@@ -451,7 +428,7 @@ void waitfg(pid_t pid)
 }
 ```
 
-## eval
+### eval
 
 总函数，贯穿对cmdline命令处理的调控，安排
 
@@ -510,7 +487,7 @@ void eval(char *cmdline)
 }
 ```
 
-## builtin_cmd
+### builtin_cmd
 
 这个很简单，就判断是不是那四个内置命令，是的话就调用对应的函数
 
@@ -535,14 +512,14 @@ int builtin_cmd(char **argv)
 }
 ```
 
-## do_bgfg
+### do_bgfg
 
 - The bg <job> command restarts <job> by sending it a SIGCONT signal,
-  and then runs it in the background. 
+  and then runs it in the background.
   The <job> argument can be either a PID or a JID.
 
 - The fg <job> command restarts <job> by sending it a SIGCONT signal, 
-  and then runs it in the foreground. 
+  and then runs it in the foreground.
 
 - The <job> argument can be either a PID or a JID.
 
@@ -595,7 +572,7 @@ void do_bgfg(char **argv)
 }
 ```
 
-# 总结
+## 总结
 
 这个shell lab没有具体的评分系统，每次都是通过以下两个命令
 
@@ -606,9 +583,7 @@ make rtest01
 
 这种类似的命令来比对1-16个trace文件，而且这个shell是模拟一个shell，故不能通过对拍来判断程序是否正确，因为进程号都不一样，而且这个lab是我学习完课本后放了一个超级长的五一假期然后磨磨蹭蹭做完的，而且抄了大量的别人的代码，只能说这个lab做的有点失败，而且没有进行错误处理包装，错误处理函数是直接复制的，但是还是学到了很多东西。
 
-
-
-# 参考链接
+## 参考链接
 
 [CSAPP | Lab7-Shell Lab 深入解析 - 知乎 (zhihu.com)](https://zhuanlan.zhihu.com/p/492645370)
 

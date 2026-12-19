@@ -130,6 +130,15 @@ article:not([data-post]) { font-family: var(--font-sans); }
 main > article:not([data-post]) { max-width: 44rem; }
 article :is(h1,h2,h3,h4,h5,h6,button) { font-family: var(--font-sans); }
 article :is(pre,code,kbd) { font-family: var(--font-mono); font-variant-ligatures: none; }
+article :not(pre) > code {
+  background: var(--tint);
+  border-radius: .3em;
+  padding: .1em .32em;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+  box-decoration-break: clone;
+}
+article :not(pre) > code::before, article :not(pre) > code::after { content: none; }
 article table { display: block; overflow-x: auto; }
 article pre { overflow-wrap: normal; }
 

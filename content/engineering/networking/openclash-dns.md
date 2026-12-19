@@ -7,7 +7,7 @@ tags: ["OpenWrt","OpenClash","DNS"]
 date: "2026-03-28"
 ---
 
-# 游戏直连规则无效？真正原因在 DNS
+<span id="游戏直连规则无效真正原因在-dns"></span>
 
 ## 一、问题表现
 

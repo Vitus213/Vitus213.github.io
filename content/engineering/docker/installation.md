@@ -9,8 +9,7 @@ tags: ["学习笔记"]
 category: "EATPOOP"
 ---
 
-
-# 前言
+## 前言
 
 一直在折腾Mit6.s081的课程实验环境配置和csapp，在网上搜集了大量资料，整理出了以下教程，不得不说Docker真的是个超级无敌伟大的发明
 
@@ -18,11 +17,11 @@ category: "EATPOOP"
 
 众所周知，Win11/10下有个子linux系统叫wsl，他比虚拟机更加方便快捷。docker在windows上是使用wsl中的kernel内核，所以一定要有wsl的存在。
 
-# WSL2安装
+## WSL2安装
 
 > 在WIN10/11下的wsl2踩坑和安装[参考文章](https://juejin.cn/post/7099108145825316894#heading-0)
 
-##  安装WSL2
+###  安装WSL2
 
 打开终端，输入
 
@@ -32,7 +31,7 @@ wsl -l -v
 
 若出现以下情况：
 
-![image-20240619133933862](https://cdn.jsdelivr.net/gh/zhzvite/picgoroom@img/img/202406191423190.png)
+![WSL 未安装发行版时的提示](./assets/installation-01.webp)
 
 则输入命令安装wsl
 
@@ -50,7 +49,7 @@ WslRegisterDistribution failed with error: 0x80370102
 
 官方解决方法：
 
-## win11解决办法
+### win11解决办法
 
 具体也就是以下步骤,检查配置
 
@@ -64,7 +63,7 @@ WslRegisterDistribution failed with error: 0x80370102
 
 在任务管理器->性能中查看
 
-![image-20240619135711599](https://cdn.jsdelivr.net/gh/zhzvite/picgoroom@img/img/202406191423217.png)
+![任务管理器中的虚拟化状态](./assets/installation-02.webp)
 
 如果没有启用需要更改BIOS设置,具体设置方法可以百度。
 
@@ -72,33 +71,33 @@ WslRegisterDistribution failed with error: 0x80370102
 
 win+Q键搜索->启用或关闭windows功能
 
-![image-20240619135748168](https://cdn.jsdelivr.net/gh/zhzvite/picgoroom@img/img/202406191423245.png)
+![Windows 功能中的 Linux 子系统](./assets/installation-03.webp)
 
 win11需要检查是用与Linux的Windows子系统选项是否开启
 
-![image-20240619135840558](https://cdn.jsdelivr.net/gh/zhzvite/picgoroom@img/img/202406191423268.png)
+![启用 Linux 子系统的复选框](./assets/installation-04.webp)
 
-## win10解决办法
+### win10解决办法
 
 **1.安装/打开Hyper-V**
 
 这是 Docker Desktop for Windows 所使用的虚拟机。 但是这个虚拟机一旦启用，QEMU、VirtualBox 或 VMWare Workstation 15 及以下版本将无法使用！（所以更新到VMWare Workstation 16就万事大吉了）
 
 首先右键开始菜单，选择应用与功能
- ![1513668234-4363-20171206211136409-1609350099.png](https://cdn.jsdelivr.net/gh/zhzvite/picgoroom@img/img/202402071315138.awebp)
+![开始菜单中的应用与功能](./assets/installation-05.webp)
 
 然后点击程序与功能
- ![1513668234-4368-20171206211345066-1430601107.png](https://cdn.jsdelivr.net/gh/zhzvite/picgoroom@img/img/202402071315168.awebp)
+![程序和功能设置入口](./assets/installation-06.webp)
 
 选择启用或关闭Windows功能
- ![1513668234-9748-20171206211435534-1499766232.png](https://cdn.jsdelivr.net/gh/zhzvite/picgoroom@img/img/202402071315176.awebp)
+![启用或关闭 Windows 功能入口](./assets/installation-07.webp)
 
 这是第一种情况
- ![1513668234-6433-20171206211858191-1177002365.png](https://cdn.jsdelivr.net/gh/zhzvite/picgoroom@img/img/202402071315190.awebp)
+![选中 Hyper-V 组件](./assets/installation-08.webp)
 
 如果你的界面是这样的，且没有下列选项中的Hyper-V，则先选中打钩的下面三个，然后确定，再参考[win10没有Hyper-v的解决方法](https://link.juejin.cn?target=https%3A%2F%2Fblog.csdn.net%2Flanxingxing666666%2Farticle%2Fdetails%2F111354089)
 
-![Snipaste_2022-05-18_00-26-50.png](https://cdn.jsdelivr.net/gh/zhzvite/picgoroom@img/img/202402071315198.awebp)
+![Windows 虚拟机平台选项](./assets/installation-09.webp)
 
 在管理员权限下打开powershell，执行以下命令后重启电脑
 
@@ -116,9 +115,7 @@ dism.exe /online /enable-feature /featurename:VirtualMachinePlatform /all /nores
 https://wslstorestorage.blob.core.windows.net/wslblob/wsl_update_x64.msi
 ```
 
-
-
-## 2.将WSL版本升级为WSL2
+### 2.将WSL版本升级为WSL2
 
 首先看看版本号是否为2
 
@@ -126,7 +123,7 @@ https://wslstorestorage.blob.core.windows.net/wslblob/wsl_update_x64.msi
 wsl -l -v
 ```
 
-### 没有发行版
+#### 没有发行版
 
 输入以下命令：
 
@@ -134,11 +131,11 @@ wsl -l -v
 wsl --install
 ```
 
-### 已有发行版
+#### 已有发行版
 
-若版本为1，使用命令 
+若版本为1，使用命令
 
-```arduino
+```powershell
 wsl --set-default-version 2
 ```
 
@@ -160,19 +157,17 @@ wsl -l -v
 
 输入更新的命令：
 
-```arduino
+```powershell
 wsl.exe --set-version Ubuntu 2
 ```
 
 更新命令有的用的：`wsl --set-version Ubuntu 2`，但是在我的电脑上报错：不存在具有提供的名称的分布。 解决方法就是把wsl改成wsl.exe.
 
-### 版本号为2
+#### 版本号为2
 
 这步完成，开始安装docker
 
-
-
-# Docker安装
+## Docker安装
 
 > 建议直接官网下载
 
@@ -186,15 +181,15 @@ wsl.exe --set-version Ubuntu 2
 
 一通安装，等它转完圈圈，就算是成功安装，可以开始环境配置了！
 
-![image-20240423211431827](https://cdn.jsdelivr.net/gh/zhzvite/picgoroom@img/img/202404232129489.png)
+![Microsoft Store 中的 Linux 发行版](./assets/installation-10.webp)
 
 进入到这个界面就算是成功了。
 
 下面是docker安装成功后cmd的界面：
 
-![image-20240423211517826](https://cdn.jsdelivr.net/gh/zhzvite/picgoroom@img/img/202404232128758.png)
+![终端列出 WSL 发行版与版本](./assets/installation-11.webp)
 
-# Docker基本命令
+## Docker基本命令
 
 1. 拉取镜像
 
@@ -234,6 +229,3 @@ docker ps -a
 ctrl+p   
 ctrl+q
 ```
-
-
-

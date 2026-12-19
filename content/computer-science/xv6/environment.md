@@ -8,10 +8,9 @@ tags: ["学习笔记", "XV6"]
 category: "XV6"
 ---
 
+## Docker安装XV6环境
 
-# Docker安装XV6环境
-
-## Windows/Ubuntu
+### Windows/Ubuntu
 
 1. 打开Docker，打开CMD（windows）或者终端（mac），刷入以下命令拉取镜像。这个 images （400多MB）开箱即用,环境已经配置好了。
 
@@ -69,9 +68,9 @@ gdb-multiarch
 # 或者 在第三个 teminal 中输入 pkill -f qemu 也可以退出
 ```
 
-[![](https://cdn.jsdelivr.net/gh/zhzvite/picgoroom@img/img/202402071315207.jpg)](https://pic.imgdb.cn/item/65a3b3dd871b83018aa931bf.jpg)
+![终端中的 xv6 实验环境](./assets/environment-01.jpeg)
 
-## Apple Chip
+### Apple Chip
 
 >自己ubuntu容器中也可以这样子一键下载。
 
@@ -83,7 +82,7 @@ docker pull ubuntu:20.04
 
 在联网状态下，docker会拉取ubuntu：20。04image,可以输入`docker images`查看images
 
-![image-20240527135756188](https://cdn.jsdelivr.net/gh/zhzvite/picgoroom@img/img/202405271417052.png)
+![Docker 镜像列表](./assets/environment-02.webp)
 
 接下来，我们就开始创建容器并且让这个ubuntu跑起来，这个ubuntu images只是最基本的镜像，损失了很多功能，但是之后可以自己往上面安装软件包，输入以下命令：
 
@@ -118,23 +117,23 @@ git checkout util
 make qemu
 ```
 
-![image-20240527141209510](https://cdn.jsdelivr.net/gh/zhzvite/picgoroom@img/img/202405271417061.png)
+![安装 xv6 工具链的终端输出](./assets/environment-03.webp)
 
-![image-20240527141221053](https://cdn.jsdelivr.net/gh/zhzvite/picgoroom@img/img/202405271417070.png)
+![工具链安装进度](./assets/environment-04.webp)
 
 若是以上则可以认为是test成功了！
 
-## 如何退出xv6kernel
+### 如何退出xv6kernel
 
 回到 monitor 界面：**ctrl + a**，然后按 **c** ，即可退出 xv6 的 shell 界面，进入 QEMU 的 monitor 界面，输入 **q** 按回车即可退出 QEMU。
 
 终止 QEMU 进程：**ctrl + a**，然后按 **x**，即可终止 QEMU 进程，回到 Shell 界面。
 
-![image-20240527141731298](https://cdn.jsdelivr.net/gh/zhzvite/picgoroom@img/img/202405271417078.png)
+![终端显示的安装与编译结果](./assets/environment-05.webp)
 
-# Ubuntu安装XV6环境
+## Ubuntu安装XV6环境
 
-## 虚拟机安装
+### 虚拟机安装
 
 按照上一个说明的流程，安装一个新的虚拟机并记住它的名字。记住**账户名在下文统一用username指代账户名**，下面要更新下载源。
 
@@ -156,7 +155,7 @@ sudo cp /etc/apt/sources.list /etc/apt/sources.list_backup
 sudo gedit /etc/apt/sources.list
 ```
 
-编辑**/etc/apt/sources.list**文件, 在文件最前面添加阿里云镜像源：
+编辑 `/etc/apt/sources.list` 文件, 在文件最前面添加阿里云镜像源：
 
 ```text
 #  阿里源
@@ -182,8 +181,7 @@ sudo apt-get install build-essential
 
 下载速度瞬间就起飞了。
 
-## 配置riscv+qemu+clone
-
+### 配置riscv+qemu+clone
 
     //下载必要组件并解压
     sudo apt install git build-essential gdb-multiarch qemu-system-misc gcc-riscv64-linux-gnu binutils-riscv64-linux-gnu libglib2.0-dev libpixman-1-dev gcc-riscv64-unknown-elf
@@ -229,7 +227,7 @@ git checkout util
 make qemu
 ```
 
-## vscode远程调试
+### vscode远程调试
 
 在vscode上安装remote ssh一系列扩展.
 
@@ -339,7 +337,7 @@ set riscv use-compressed-breakpoints yes
 >
 > 2. [mit6s081 通过vscode来debug kernel](https://www.bilibili.com/video/BV1Lv411g7EV/?spm_id_from=333.788&vd_source=48b7f9b11252cb5ee80182ee9f3745e2)
 
-# Grade
+## Grade
 
 如果make grade失败并报错‘
 
@@ -358,7 +356,7 @@ set riscv use-compressed-breakpoints yes
     //为其创建连接符号(注意观察路径,自己调整)
     sudo ln -s /usr/bin/python3 /usr/bin/python
 
-## 参考学习资料
+### 参考学习资料
 
 1. [一起来学MIT6.S081呀～ - 飞书云文档 (feishu.cn)](https://tarplkpqsm.feishu.cn/docs/doccnBFsXFMsAr1oXEVsaT9E3Jg)
 2. [MIT 6.S081 Operating System  - 知乎 (zhihu.com)](https://zhuanlan.zhihu.com/p/624091268)

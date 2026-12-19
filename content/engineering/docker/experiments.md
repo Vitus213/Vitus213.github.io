@@ -8,12 +8,11 @@ tags: ["学习笔记"]
 category: "EATPOOP"
 ---
 
-
 > 近几日在配MIT6.s081和CS15-445的环境，本来是想着所有的环境都配到实验室主机上面，然后发现这样子容易导致各种环境的混乱，突然间想到了之前就下载过别人的Docker Images来做实验，一键配置。想到了Docker可以快速的创建不同版本的Ubuntu容器，隔离不同的开发环境，还能轻松件简单的附加到VisualStudioCode上编辑，摸索了一阵子，发现还能在之后把环境直接打包发到DockerHub上给后人使用，也能训练自己对Docker命令的使用，一石N鸟，何乐而不为？
 
 ## Docker安装
 
-关于这个我在[这里](https://vitus213.github.io/EATPOOP/docker_use/)写过一些，可以参考下，这里就不多赘述了。
+安装步骤见 [Docker 安装和踩坑](/blog/docker安装和使用/)。
 
 ## Docker创建
 

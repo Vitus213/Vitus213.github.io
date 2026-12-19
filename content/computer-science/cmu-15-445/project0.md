@@ -8,7 +8,6 @@ tags: ["学习笔记", "CMU15-445"]
 category: "CMU15-445"
 ---
 
-
 > 早在去年的年底就写完了CMU15-445的project0，但是当时写完有几十个Bug，陆陆续续改了一两天之后去忙别的事情了，就一直没有写完，github上找到了之前提交的新分支，准备重头看下题目然后继续快速的通过这个project0，个人认为这个Project0出得还是很有新意，和之前的什么字典树，前缀树之类的数据结构有较大区别，这是一个Probablistic data structure 一种概率数据结构。
 
 ## Project Specification
@@ -23,25 +22,27 @@ category: "CMU15-445"
 
 关键变量：
 
-- b : 哈希值二进制表示形式中的初始位数
-
-- m ：设定的桶数，`m=2^b`
-- p ：剩余的哈希位中最左端第一个1的位置
+- $b$：哈希值中用于选择桶的前缀位数。
+- $m$：桶的数量，$m = 2^b$。
+- $p$：剩余比特中从左数第一个 $1$ 的位置。
 
 具体样例解释：
 
->Consider a simple example of how this algorithm works using the string `"A great database is a great life"`. First, the string is hashed to produce a hash value, which is then converted into its binary representation. From the hash value (binary form), `b` bits are extracted, starting from the most significant bit(MSB). The register value is calculated from the extracted bits. (by default each register has a value of `0`).
->考虑一个使用字符串 `"A great database is a great life"` .首先，对字符串进行哈希处理以生成哈希值，然后将其转换为其二进制表示形式。从哈希值（二进制形式）中提取 `b` 位，从最高有效位 （MSB） 开始。寄存器值是根据提取的 bits 计算得出的。（默认情况下，每个 register 的值为 `0`）。
+> Consider a simple example of how this algorithm works using the string `"A great database is a great life"`. First, the string is hashed to produce a hash value, which is then converted into its binary representation. From the hash value (binary form), `b` bits are extracted, starting from the most significant bit(MSB). The register value is calculated from the extracted bits. (by default each register has a value of `0`).
 >
->From the remaining set of bits, the position of the leftmost 1 is obtained (MSB), i.e the number of leading zeros from left plus 1 (as given in the picture given below).
->从剩余的一组位中，获得最左边的 1 的位置 （MSB），即从左边开始的前导零加 1 的数量（如下图所示）。
+> 考虑一个使用字符串 `"A great database is a great life"` .首先，对字符串进行哈希处理以生成哈希值，然后将其转换为其二进制表示形式。从哈希值（二进制形式）中提取 `b` 位，从最高有效位 （MSB） 开始。寄存器值是根据提取的 bits 计算得出的。（默认情况下，每个 register 的值为 `0`）。
 >
->![HLL](./assets/hll-example.png)
+> From the remaining set of bits, the position of the leftmost 1 is obtained (MSB), i.e the number of leading zeros from left plus 1 (as given in the picture given below).
 >
->After this, using the `b` bits, the register value is calculated (which in the above case it’s 6). Hence, in register 6, `max(register[6], p)` will be stored.
->在此之后，使用 `b` 位计算 register 值（在上述情况下为 6）。因此，在寄存器 6 中，`将存储 max（register[6]， p）。`
+> 从剩余的一组位中，获得最左边的 1 的位置 （MSB），即从左边开始的前导零加 1 的数量（如下图所示）。
 >
->![HLL](./assets/registers1.png)
+> ![HLL](./assets/hll-example.png)
+>
+> After this, using the `b` bits, the register value is calculated (which in the above case it’s 6). Hence, in register 6, `max(register[6], p)` will be stored.
+>
+> 在此之后，使用 `b` 位计算 register 值（在上述情况下为 6）。因此，在寄存器 6 中，将存储 `max(register[6], p)`。
+>
+> ![HLL](./assets/registers1.png)
 >
 
 **然后会去掉前b个bits位然后再重头取，依次往复**
@@ -49,6 +50,7 @@ category: "CMU15-445"
 > ![image-20250607152414152](./assets/image-20250607152414152.png)
 >
 > Another value in a set may have p = 2 in register 3, hence 2 will be stored in register 3.
+>
 > 一组中的另一个值可能在寄存器 3 中具有 p = 2，因此 2 将存储在寄存器 3 中。
 >
 > ![HLL](./assets/registers2.png)
@@ -56,97 +58,76 @@ category: "CMU15-445"
 > 后续便不再配图~
 >
 > Now, another element in a set has p = 2 in register 6. Hence, `max(register[6], p) –> max(5, 2)` will be stored in register 6.
+>
 > 现在，集合中的另一个元素在寄存器 6 中具有 p = 2。因此， `max(register[6], p) –> max(5, 2)` 将存储在寄存器 6 中。
 >
 > ![HLL](./assets/registers2.png)
 >
 > Similarly, another element having p = 4 in register 3, `max(register[3], p) –> max (2, 4)` will be stored in register 3.
+>
 > 同样，寄存器 3 中 p = 4 的另一个元素 `max(register[3], p) –> max (2, 4)` 将存储在寄存器 3 中。
 >
 > ![HLL](./assets/registers3.png)
 >
 > After all the elements in the set have been added, cardinality is calculated in the following manner.
+>
 > 添加集合中的所有元素后，按以下方式计算基数。
 >
-> If there are total of `m`（既2^b） registers, then:
-> 如果总共有 `m` 个 registers，则：
+> With $m = 2^b$ registers, the cardinality estimate is given by the following formula.
+>
+> 当寄存器数量为 $m = 2^b$ 时，按下式估计基数。
 >
 > ![HLL](./assets/cardinality.png)
 >
-> where `constant = 0.79402` and `R[j]` is the value in register `j` and `N = m`.
-> 其中 `constant = 0.79402` 和 `R[j]` 是寄存器 `j` 和 `N = m` 中的值。
+> Here $N = m$, the constant is $0.79402$, and $R[j]$ is the value in register $j$.
 >
-> Another value in a set may have p = 2 in register 3, hence 2 will be stored in register 3.
-> 一组中的另一个值可能在寄存器 3 中具有 p = 2，因此 2 将存储在寄存器 3 中。
->
-> ![HLL](./assets/registers2.png)
->
-> Now, another element in a set has p = 2 in register 6. Hence, `max(register[6], p) –> max(5, 2)` will be stored in register 6.
-> 现在，集合中的另一个元素在寄存器 6 中具有 p = 2。因此， `max(register[6], p) –> max(5, 2)` 将存储在寄存器 6 中。
->
-> ![HLL](./assets/registers2.png)
->
-> Similarly, another element having p = 4 in register 3, `max(register[3], p) –> max (2, 4)` will be stored in register 3.
-> 同样，寄存器 3 中 p = 4 的另一个元素 `max(register[3], p) –> max (2, 4)` 将存储在寄存器 3 中。
->
-> ![HLL](./assets/registers3.png)
->
-> After all the elements in the set have been added, cardinality is calculated in the following manner.
-> 添加集合中的所有元素后，按以下方式计算基数。
->
-> If there are total of `m` 即($2^b$)registers, then:
-> 如果总共有 `m` 个 registers，则：
->
-> ![HLL](./assets/cardinality.png)
->
-> where `constant = 0.79402` and `R[j]` is the value in register `j` and `N = m`.
-> 其中 `constant = 0.79402` 和 `R[j]` 是寄存器 `j` 和 `N = m` 中的值。
->
-> 
->
-> 
+> 其中 $N = m$，常数为 $0.79402$，$R[j]$ 表示第 $j$ 个寄存器的值。
 
 文章中解释的很清楚，这里就不多赘述了，只明确几个点：(其实我看了半年才看懂，xs。)
 
-- 一共的桶数为m，根据b个二进制数一共能得到$2^b$个组合得出的m，所以在概率上所有桶是等概率的获得数字、
+- $b$ 位二进制数有 $2^b$ 种组合，分别对应 $m$ 个桶。哈希值均匀分布时，每个桶被选中的概率都是 $1/m$。
 - 这个概率型数据结构的证明不属于本篇博文的讨论范围，故略过，教程中有Resources介绍其证明及实现HLL的博客。
 
 ### Note
 
-**`Task1`将用最左边的1的位置作为p，`Task2`将使用最右边的连续零的个数作为p存储在寄存器中。** 
+**`Task1`将用最左边的1的位置作为p，`Task2`将使用最右边的连续零的个数作为p存储在寄存器中。**
 
-## Instructions 
+## Instructions
 
 ### Task1:实现基本的HLL数据结构
 
->In `hyperloglog.h`, following functions have to be implemented:
->在 `hyperloglog.h` 中，必须实现以下功能：
+> In `hyperloglog.h`, following functions have to be implemented:
 >
->- `HyperLogLog(inital_bits)`: a constructor where a number of leading bits (b) is provided.
+> 在 `hyperloglog.h` 中，必须实现以下功能：
+>
+> - `HyperLogLog(inital_bits)`: a constructor where a number of leading bits (b) is provided.
 >  `HyperLogLog（inital_bits）：`一个构造函数，其中提供了多个前导位 （b）。
->- `GetCardinality()`: returns the cardinality value of a given set
+> - `GetCardinality()`: returns the cardinality value of a given set
 >  `GetCardinality（）：`返回给定集的基数值
->- `AddElem(val)`: computes and places the value in the register.
+> - `AddElem(val)`: computes and places the value in the register.
 >  `AddElem（val）：`计算值并将其放入寄存器中。
->- `ComputeCardinality()`: computes the cardinality based on the above formula.
+> - `ComputeCardinality()`: computes the cardinality based on the above formula.
 >  `ComputeCardinality（）：`根据上述公式计算基数。
 >
->Along with it, you can implement helper functions to implement the above (can add more as per requirement):
->除此之外，您还可以实现辅助函数来实现上述内容（可以根据要求添加更多）：
+> Along with it, you can implement helper functions to implement the above (can add more as per requirement):
 >
->- `ComputeBinary(hash_t hash)`: It computes a binary of a given hash value. The hash value should be converted to a 64 bit binary stream (otherwise tests may fail).
+> 除此之外，您还可以实现辅助函数来实现上述内容（可以根据要求添加更多）：
+>
+> - `ComputeBinary(hash_t hash)`: It computes a binary of a given hash value. The hash value should be converted to a 64 bit binary stream (otherwise tests may fail).
 >  `ComputeBinary（hash_t hash）：`计算给定哈希值的二进制文件。哈希值应转换为 64 位二进制流（否则测试可能会失败）。
->- `PositionOfLeftmostOne(....)`: it computes the position of the leftmost 1.
+> - `PositionOfLeftmostOne(....)`: it computes the position of the leftmost 1.
 >  `PositionOfLeftmostOne（....）`：它计算最左边的 1 的位置。
 >
->For calculating hash, you can use the given function:
->要计算哈希值，您可以使用给定的函数：
+> For calculating hash, you can use the given function:
 >
->- `CalculateHash(...)` - to calculate hash
+> 要计算哈希值，您可以使用给定的函数：
+>
+> - `CalculateHash(...)` - to calculate hash
 >  `CalculateHash（...）`- 计算哈希
 >
->Please refer to the `std::bitset` library for storing in binary representation. When a value is obtained in decimal, convert into a greatest integer **less than or equal to** the decmial. Refer `std::floor` for more details.
->请参考 `std：：bitset` 库以二进制表示形式存储。当获得以十进制为单位的值时，转换为**小于或等于**十进制的最大整数。有关更多详细信息，请参阅 `std：：floor`
+> Please refer to the `std::bitset` library for storing in binary representation. When a value is obtained in decimal, convert into a greatest integer **less than or equal to** the decmial. Refer `std::floor` for more details.
+>
+> 请参考 `std::bitset` 库以二进制表示形式存储。当获得以十进制为单位的值时，转换为**小于或等于**十进制的最大整数。有关更多详细信息，请参阅 `std::floor`
 
 可以简单的发现，这几个函数的最终作用就是读取字符串，转换哈希串，转化成二进制字符串，按位处理，存入vector，所以可以轻易的写出代码：
 
@@ -154,7 +135,7 @@ category: "CMU15-445"
 
 #### 基本代码
 
-```cpp
+```cpp {8-10,14} showLineNumbers
 #include "primer/hyperloglog.h"
 
 namespace bustub {
@@ -544,6 +525,6 @@ template class HyperLogLogPresto<std::string>;
 
 ```
 
->终于做完了，发现阻碍我做的是cmake编译后的神秘优化+将uint64_t和int64_t混用，然后写错代码给Vecto(-2,0)，虽然还是很纳闷为什么会直接被杀死或OOM而不是报错创建的Vector过大.
+> 终于做完了，发现阻碍我做的是cmake编译后的神秘优化+将uint64_t和int64_t混用，然后写错代码给Vecto(-2,0)，虽然还是很纳闷为什么会直接被杀死或OOM而不是报错创建的Vector过大.
 >
->建议大家一定要配以下`Clangd`的环境不然的话在写代码的过程中缺少各种错误提示和代码补全还是蛮糟糕的。
+> 建议大家一定要配以下`Clangd`的环境不然的话在写代码的过程中缺少各种错误提示和代码补全还是蛮糟糕的。

@@ -8,7 +8,6 @@ tags: ["学习笔记", "VOA"]
 category: "VOA"
 ---
 
-
 [MP3](https://www.51voa.com/VOA_Special_English/scientists-identify-possibly-brightest-object-in-the-universe-92293.html)
 
 *By Bryan Lynn*
@@ -20,7 +19,7 @@ The discovery involves a distant space object known as a **quasar**`an object in
 
 A quasar's light "outshines" all other stars and "its jets and winds shape" its galaxy, NASA adds.
 
-![This illustration provided by the European Southern Observatory in February 2024, depicts the record-breaking quasar J059-4351. (M. Kornmesser/ESO via AP)](https://cdn.jsdelivr.net/gh/zhzvite/picgoroom@img/img/202402270754572.jpeg)
+![Quasar illustration by M. Kornmesser for ESO](./assets/02-quasar-01.jpeg)
 **This illustration provided by the European Southern Observatory in February 2024, depicts the record-breaking quasar J059-4351. (M. Kornmesser/ESO via AP)**
 
 A team led by Australian researchers identified the super bright quasar. The European Southern Observatory's (ESO's) Very Large Telescope, based in northern Chile, collected most of the data. Additional data came from Australia's Siding Spring Observatory.
@@ -53,18 +52,12 @@ Future research is expected to center on the history of the quasar and measuring
 
 In addition, the ESO plans to launch a future observer, called the Extremely Large Telescope (ELT), in Chile's Atacama Desert. That telescope, the researchers say, will improve on current identification and study methods to identify such distant objects.
 
-
-
-
-
 <p align="right">I'm Bryan Lynn</p>
 <p align="right">Edit by Vite</p>
 
 *Bryan Lynn wrote this story for VOA Learning English, based on reports from The Associated Press and the European Southern Observatory.*
 
 **-----------------**
-
-
 
 ## Words in This Story
 
@@ -73,4 +66,3 @@ In addition, the ESO plans to launch a future observer, called the Extremely Lar
 **impressive** *– adj.* something considered noteworthy or causing admiration or respect
 
 **upgrade** *– n.* to improve something that is higher quality of a newer model
-

@@ -30,6 +30,10 @@ jobs:
         with:
           args: --offline --root-dir '${{ github.workspace }}/dist' --fallback-extensions html --index-files index.html 'dist/**/*.html'
           fail: true
+      - name: Test the published build in Chromium
+        run: |
+          npx playwright install --only-shell chromium
+          npm test
       - name: Audit portfolio pages
         run: npx --yes @lhci/cli@0.18.0 autorun --config=lighthouserc.json
 

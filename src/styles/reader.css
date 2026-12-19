@@ -17,7 +17,8 @@
 .paper > h1 { font-size: clamp(1.7rem, 3vw, 2.3rem); }
 article[data-post] { font-size: var(--font-size); line-height: 1.9; }
 article[data-post] :is(h1,h2,h3,h4) { line-height: 1.45; text-wrap: pretty; }
-article[data-post] h1 { font-size: 1.65em; }
+article[data-post] li > p { margin-block: .4em; }
+article[data-post] blockquote > p { margin-block: .75em; }
 article[data-post] pre { font-size: .88em; line-height: 1.65; }
 article[data-post] :is(img,pre) { border-radius: var(--panel-radius); }
 article[data-post] .markdown-alert { border-radius: 0 var(--radius) var(--radius) 0; }
@@ -39,7 +40,8 @@ article[data-post] blockquote p::before, article[data-post] blockquote p::after 
   color: var(--accent); background: var(--tint);
 }
 .reader .rail nav a[aria-current] { background: var(--selected); font-weight: 600; }
-.reader .rail nav a[data-depth="3"] { padding-left: 1.6rem; font-size: .82rem; }
+.reader .rail nav a[data-depth="2"] { padding-left: 1.25rem; }
+.reader .rail nav a[data-depth="3"] { padding-left: 1.75rem; font-size: .82rem; }
 @media (max-width: 1199px) {
   .outline-nav {
     position: sticky; top: var(--header-offset); z-index: 10; background: var(--base);

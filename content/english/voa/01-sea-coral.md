@@ -7,14 +7,13 @@ tags: ["学习笔记", "VOA"]
 category: "VOA"
 ---
 
-
-# Scientists Map Largest Deep-Sea Coral Reef off US Atlantic Coast
+## Scientists Map Largest Deep-Sea Coral Reef off US Atlantic Coast
 
 > [The MP3](https://www.51voa.com/VOA_Special_English/scientists-map-largest-deep-sea-coral-reef-off-us-atlantic-coast-92138.html)
 
-## The article
+### The article
 
-### Map the coral reef
+#### Map the coral reef
 
 Scientists have mapped the largest **coral reef** off America's Atlantic coast.
 
@@ -24,7 +23,7 @@ Researchers say the reef stretches about 500 kilometers from Florida to South Ca
 
 Ocean scientists have known since the 1960s that some coral life was present off the Atlantic Coast. But the reef's exact size had remained a mystery. New underwater mapping technology made it possible to construct images of the ocean floor in three dimensions.
 
-### Deep coral reef
+#### Deep coral reef
 
 The largest yet known deep coral reef "has been right under our noses, waiting to be discovered," said Derek Sowers. He is an oceanographer at the nonprofit group [Ocean Exploration Trust](https://nautiluslive.org/).
 
@@ -34,7 +33,7 @@ The reef was found at ocean depths from 200 to 1,000 meters. Deep-sea life canno
 
 Deep coral reefs are known to contain animals such as sharks, swordfish``a large fish with a sword on its head``, sea stars, octopus``a creature with eight tentacles``, shrimp and many kinds of fish.
 
-### Tropical coral reefs
+#### Tropical coral reefs
 
 Unlike deep coral reefs, tropical``coming from the hottest parts of the world`` reefs are better known to scientists and sea explorers alike because they are easier to reach. The world's largest tropical coral reef system, Australia's Great Barrier Reef, stretches for 2,300 kilometers.
 
@@ -45,9 +44,9 @@ Erik Cordes is a marine biologist at Temple University and a co-writer of a stud
 <p align="right">I'm Bryan Lynn</p>
 <p align="right">Edit by Vite</p>
 
-## Some information
+### Some information
 
-### Words in This Story
+#### Words in This Story
 
 **coral** *– n.* a hard, usually pink or white substance produced by a type of small sea animal
 
@@ -61,7 +60,7 @@ Erik Cordes is a marine biologist at Temple University and a co-writer of a stud
 
 **filter** *– v.* to pass a substance through a piece of equipment in order to remove solid pieces or other substances
 
-### Chinese Translation
+#### Chinese Translation
 
 >科学家们绘制了美国大西洋沿岸最大的珊瑚礁的地图。
 >
@@ -84,4 +83,3 @@ Erik Cordes is a marine biologist at Temple University and a co-writer of a stud
 >
 >Erik Cordes是坦普尔大学的海洋生物学家，也是一项关于测绘工作的研究的合著者。他说，深海珊瑚礁比热带珊瑚礁覆盖更多的海底。但两者目前都面临着类似的风险，包括气候变化和石油和天然气勘探活动造成的损害.
 >
-

@@ -8,16 +8,13 @@ tags: ["学习笔记"]
 category: "EATPOOP"
 ---
 
-
-
-
 >以下是自己在研究NEXT主题的时候想要完善自己的主题搜寻的整理的方法
 
 ## 添加阅读时间字数提示
 
 效果如图：
 
-<img src="https://cdn.jsdelivr.net/gh/zhzvite/picgoroom@img/img/202402071318548.jpg" alt="blob">
+![文章标题下的字数与阅读时间](./assets/hexo-next-01.jpeg)
 
 1. git 黑窗口中输入以下命令：
 
@@ -41,7 +38,7 @@ symbols_count_time:
 
 1. 在 **主题的 config文件中找到，并且 输入 true即可，效果可以自行查看。**
 
-![blob](https://cdn.jsdelivr.net/gh/zhzvite/picgoroom@img/img/202402071318577.jpg)
+![NexT 的文章统计配置](./assets/hexo-next-02.jpeg)
 
 ## 添加网站运行时间
 
@@ -77,7 +74,7 @@ setInterval("createtime()",250);
 
 效果如图下所示
 
-<img src="https://cdn.jsdelivr.net/gh/zhzvite/picgoroom@img/img/202402071318589.jpg">
+![页脚访客数与运行时间](./assets/hexo-next-03.jpeg)
 
 ## 右上角Github图标
 
@@ -95,7 +92,7 @@ github_banner:
 
 如下图所示：
 
-<img src="https://cdn.jsdelivr.net/gh/zhzvite/picgoroom@img/img/202402071318597.jpg" alt="blob">
+![右上角的 GitHub 仓库入口](./assets/hexo-next-04.webp)
 
 ## 添加搜索功能
 
@@ -111,7 +108,7 @@ npm install hexo-generator-searchdb
 
 1. 主题 的 _config 配置文件中找到 **local_search**，下面的 **enable输入true即可。**
 
-<img src="https://cdn.jsdelivr.net/gh/zhzvite/picgoroom@img/img/202402071318610.jpg" alt="blob">
+![本地搜索插件安装输出](./assets/hexo-next-05.jpeg)
 
 2. 在根目录的 _config.yml 文件中 的末尾添加下面的内容：（选项的内容可以适当修改）
 
@@ -132,7 +129,7 @@ search:
 
 如以下界面
 
-<img src="https://cdn.jsdelivr.net/gh/zhzvite/picgoroom@img/img/202402071318618.jpg" alt="blob">
+![导航栏中的搜索入口](./assets/hexo-next-06.webp)
 
 ## Github域名挂载
 
@@ -146,7 +143,7 @@ search:
 
 首先是用`ping`命令找到存放你的github pages的主机的IP地址，在终端里面用命令`ping xxx.github.io`便可完成，下图中红框内的就是我们要找的IP地址：
 
-![image-20240211133616800](https://cdn.jsdelivr.net/gh/zhzvite/picgoroom@img/img/202402111411944.png)
+![终端查询 GitHub Pages 地址](./assets/hexo-next-07.webp)
 
 记住这个ip地址
 
@@ -154,13 +151,13 @@ search:
 
 在购买域名的提供商为域名添加解析。我是在阿里云买的域名，因此我以阿里云的为例。在域名控制台选择想要绑定的域名，并点击解析：
 
-![image-20240211133754793](https://cdn.jsdelivr.net/gh/zhzvite/picgoroom@img/img/202402111411957.png)
+![域名控制台中的解析入口](./assets/hexo-next-08.webp)
 
 域名控制台
 
 然后添加如下两条记录：
 
-![image-20240211133415699](https://cdn.jsdelivr.net/gh/zhzvite/picgoroom@img/img/202402111411972.png)
+![域名解析记录列表](./assets/hexo-next-09.webp)
 
 添加记录
 
@@ -174,11 +171,11 @@ search:
 touch CNAME
 ```
 
-![image-20240211193911379](https://cdn.jsdelivr.net/gh/zhzvite/picgoroom@img/img/202402111941964.png)
+![创建 CNAME 文件](./assets/hexo-next-10.webp)
 
 然后会生成一个叫做CNAME的文件,打开编辑,里面输入你买的域名,不用写`http`/`https`和`www`
 
-<img src="https://cdn.jsdelivr.net/gh/zhzvite/picgoroom@img/img/202402111941981.png" alt="image-20240211193948472" style="zoom:50%;" />
+![在编辑器中填写自定义域名](./assets/hexo-next-11.webp)
 
 然后可以尝试`hexo g+hexo d`部署你的博客,然后等一下github更新就好了
 
@@ -186,11 +183,11 @@ touch CNAME
 
 在Github中，找到托管博客的`xxx.github.io`项目：
 
-![image-20240211133953100](https://cdn.jsdelivr.net/gh/zhzvite/picgoroom@img/img/202402111411984.png)
+![GitHub Pages 仓库的设置入口](./assets/hexo-next-12.webp)
 
 进入到设置页面，并滑动到下方，找到**Github Pages**这一栏，在**Custom Domain看域名**是否是自己填的那个：
 
-![image-20240211134156078](https://cdn.jsdelivr.net/gh/zhzvite/picgoroom@img/img/202402111411994.png)
+![Pages 自定义域名设置](./assets/hexo-next-13.webp)
 
 到这儿就已经完成了，等待10分钟(左右)就可以使用自定义的域名访问github pages所提供的页面了。
 
@@ -307,15 +304,14 @@ copy_button:
 
 创建开发版应用
 
-![image-20240326203810380](https://cdn.jsdelivr.net/gh/zhzvite/picgoroom@img/img/202403262046220.png)
+![LeanCloud 创建开发版应用](./assets/hexo-next-14.webp)
 
 找到并记录APPID 和APPkey
 
-![image-20240326203632922](https://cdn.jsdelivr.net/gh/zhzvite/picgoroom@img/img/202403262046242.png)
+![LeanCloud 应用凭据位置（值已遮盖）](./assets/hexo-next-15.webp)
 
 找到next主题中关于valine配置,修改appid和appkey，就可以使用评论功能了！
 
-![image-20240326203055324](https://cdn.jsdelivr.net/gh/zhzvite/picgoroom@img/img/202403262046254.png)
+![NexT 的 Valine 配置（凭据已遮盖）](./assets/hexo-next-16.webp)
 
 填入appid和appkey，就可以重新部署了！
-

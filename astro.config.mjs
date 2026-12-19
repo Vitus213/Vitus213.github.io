@@ -10,6 +10,8 @@ import pagefind from "astro-pagefind";
 import { visit } from "unist-util-visit";
 import { render } from "mermaid";
 import { flavors } from "@catppuccin/palette";
+import { checkSite } from "./src/lib/check-site.mjs";
+import { code } from "./src/lib/code.mjs";
 
 // Keep one token stream for every palette, including light/dark switches.
 const tokenRoles = new Map();
@@ -42,14 +44,50 @@ function diagrams() {
   };
 }
 
+function validateMarkdown() {
+  return (tree, file) => {
+    const mathError = file.messages.find(message => message.source === "rehype-katex");
+    if (mathError) file.fail(mathError.reason, mathError.place);
+    // Spaces in the inner label determine which pair of brackets becomes the link.
+    visit(tree, "element", (node, index, parent) => {
+      if (node.tagName !== "a") return;
+      const before = parent.children[index - 1]?.value;
+      const after = parent.children[index + 1]?.value;
+      const nestedURL = /^\[.+\]\(/.test(node.properties.href);
+      if (nestedURL || (/\[[^\]]+\]\($/.test(before) && after?.startsWith(")"))) {
+        file.fail("Nested Markdown link", node.position);
+      }
+    });
+  };
+}
+
+// `auto` lets lazy images use their laid-out width. Browsers without it fall back to the column,
+// capped at the widest reader width (see --article-width and --gutter in global.css).
+const articleSizes = "auto, (min-width: 1008px) 960px, calc(100vw - 48px)";
+
+function articleImages() {
+  // Astro optimizes the same paths: neither a URL nor a site-absolute public file.
+  const isLocal = src => typeof src === "string" && !URL.canParse(src) && !src.startsWith("/");
+  return tree => visit(tree, "element", node => {
+    if (node.tagName === "img" && isLocal(node.properties.src)) node.properties.sizes = articleSizes;
+  });
+}
+
+const site = "https://vitus213.github.io";
 export default defineConfig({
-  site: "https://vitus213.github.io",
-  integrations: [mdx(), sitemap(), pagefind()],
+  site,
+  integrations: [mdx(), sitemap(), {
+    name: "check-site",
+    hooks: { "astro:build:done": ({ dir }) => checkSite(dir, site) },
+  }, pagefind()],
+  // Candidates never exceed the source, so small images keep their size and `src` stays the
+  // full-size file, which medium-zoom loads on zoom (ArticleTools).
+  image: { layout: "constrained", breakpoints: [480, 960, 1600] },
   markdown: {
-    shikiConfig: { theme: "catppuccin-latte", transformers: [syntax] },
+    shikiConfig: { theme: "catppuccin-latte", transformers: [syntax, code()] },
     processor: unified({
       remarkPlugins: [remarkMath, remarkAlert, diagrams],
-      rehypePlugins: [rehypeKatex],
+      rehypePlugins: [rehypeKatex, validateMarkdown, articleImages],
     }),
   },
   vite: { plugins: [tailwind()] },

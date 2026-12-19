@@ -3,25 +3,27 @@ import { getCollection } from "astro:content";
 import { siRust, siGo, siLinux, siNixos, siDocker, siGit } from "simple-icons";
 import PageLayout from "@layouts/PageLayout.astro";
 import Contact from "@components/Contact.astro";
+import Experience from "@components/Experience.astro";
 import { profile, homeDescription } from "@consts";
 const [school] = await getCollection("education");
-const current = await getCollection("work", e => e.data.dateEnd === "Present");
 ---
 <PageLayout title="About" description={homeDescription}>
   <h1>About me</h1>
   <article class="mt-6">
     <p>I’m {profile.name}, a software engineering student at {school.data.institution}. {homeDescription}</p>
-    <h2>What I’m working on</h2>
-    <ul>{current.map(({id, data}) => <li><a href={"/work/#" + id}>{data.company}</a> · {data.role}</li>)}</ul>
-    <h2>Systems I care about</h2>
-    <p>How can a sandbox attach a new directory without restarting? When can one GPU job safely borrow memory from another? I explore those questions in <a href="/projects/boxlite/">BoxLite</a> and <a href="/projects/gpucage/">gpucage</a>.</p>
+    <h2>Internships</h2>
+    <p>At <a href="/projects/boxlite/">BoxLite</a>, I work on attaching directories to running microVMs and returning unused memory to the host. At Alipay, I built tools to replay incidents and compare how different AI agents diagnosed them.</p>
+  </article>
+  <div class="max-w-2xl"><Experience section="work" preview /></div>
+  <article class="mt-10">
+    <h2>Open source</h2>
+    <p>As a <a href="/work/#dragonos-loop">Rust kernel contributor to DragonOS</a>, I implemented loop devices for mounting disk images and process limits for cgroup v2. I also worked on access controls for shared deployments in <a href="/projects/faas-rs/">faas-rs</a>.</p>
+    <p>In my own project <a href="/projects/gpucage/">gpucage</a>, I explore how one GPU job can borrow memory from another.</p>
     <h2>Tools</h2>
     <p>I use NixOS to keep my development environment reproducible. My <a href={profile.github + "/nix-config"}>Nix configuration</a> is public.</p>
     <div class="flex flex-wrap gap-4 text-sm">{[siRust,siGo,siLinux,siNixos,siDocker,siGit].map(icon => <span class="flex items-center gap-2">
       <svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d={icon.path} /></svg>{icon.title}
     </span>)}</div>
-    <h2>Open source</h2>
-    <p>In <a href="/projects/dragonos/">DragonOS</a>, I worked on mounting disk images and limiting process counts. In <a href="/projects/faas-rs/">faas-rs</a>, I worked on who can call a function in a shared deployment.</p>
     <h2>Get in touch</h2>
   </article>
   <Contact />

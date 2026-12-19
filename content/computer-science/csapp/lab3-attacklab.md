@@ -9,12 +9,11 @@ tags: ["学习笔记", "CSAPP"]
 category: "CSAPP"
 ---
 
-
 > 一个寒假没动,开学了,努努力把Attack Lab开盒了
 
-# Part I CI
+## Part I CI
 
-## 总览
+### 总览
 
 > CI: Code Injection Attacks
 
@@ -30,13 +29,13 @@ category: "CSAPP"
 
 (同理,用gdb ctarget时,要注意run要写成run -q,不然就会试图链接远程服务器,然后报以下错误)
 
-![image-20240229000718171](https://cdn.jsdelivr.net/gh/zhzvite/picgoroom@img/img/202402291454046.png)
+![实验文件检查结果](./assets/lab3-attacklab-01.webp)
 
 随意的输入个string得知程序大致运行方式
 
-![image-20240229000829319](https://cdn.jsdelivr.net/gh/zhzvite/picgoroom@img/img/202402291454085.png)
+![目标程序的运行输出](./assets/lab3-attacklab-02.webp)
 
-## Phase_1
+### Phase_1
 
 然后我们在做实验之前一定要看的pdf文档告诉我们以下信息
 For Phase 1, you will not inject new code. Instead, your exploit string will redirect the program to execute
@@ -117,7 +116,7 @@ Touch1:
   4017e7:	e8 54 f6 ff ff       	callq  400e40 <exit@plt>
 ```
 
-0x28在十进制下2*16+8=40个bytes,一个地址是8个bytes,所以我们想要在getbuf时跳转到touch1则需要缓冲区把原本的地址的位置(0x5561dca8)覆盖成0x004017c0,而那空余的四十个bytes想填啥填啥
+`0x28` 换算成十进制为 $2 \times 16 + 8 = 40$ 字节，一个地址是8个bytes,所以我们想要在getbuf时跳转到touch1则需要缓冲区把原本的地址的位置(0x5561dca8)覆盖成0x004017c0,而那空余的四十个bytes想填啥填啥
 
 即字节码为:(小端法,逆序存储)
 
@@ -147,9 +146,9 @@ run -q -i sol1r.txt
 
 观察到以下信息则通关!
 
-![image-20240302013522137](https://cdn.jsdelivr.net/gh/zhzvite/picgoroom@img/img/202403020220621.png)
+![终端中显示的实验结果](./assets/lab3-attacklab-03.webp)
 
-## Phase_2
+### Phase_2
 
 照例读一遍官方pdf文档:
 
@@ -237,15 +236,11 @@ objdump -d t2.o>t2.txt
 
 可以得到汇编代码的机器指令:
 
-![image-20240302014356466](https://cdn.jsdelivr.net/gh/zhzvite/picgoroom@img/img/202403020220772.png)
+![反汇编结果中标出的机器码](./assets/lab3-attacklab-04.webp)
 
 然后通过gdb挑选一个注入代码的位置,这里我们选择getbuf中的$rsp栈顶作为代码注入位置,通过gdb命令,打一个在getbuf的断点,探测到rsp的地址,即栈顶地址
 
-
-
-
-
-![image-20240229135832513](https://cdn.jsdelivr.net/gh/zhzvite/picgoroom@img/img/202402291454240.png)
+![编辑器中的实验输入文件](./assets/lab3-attacklab-05.webp)
 
 ```
 p $rsp=0x5561dc78
@@ -253,7 +248,7 @@ p $rsp=0x5561dc78
 
 这样我们就可以开始编我们的进攻序列,在缓冲区中存放进攻指令,覆盖的地址填原来的栈顶,即在0x5561dc78注入代码进行进攻
 
-![image-20240302014950119](https://cdn.jsdelivr.net/gh/zhzvite/picgoroom@img/img/202403020220816.png)
+![十六进制输入的字节布局](./assets/lab3-attacklab-06.webp)
 
 覆盖的地址要依照小端法逆序,而机器指令不用逆序,中间填充字符,当然可以考虑换一个代码注入位置.编完后我们要用hex2raw来转换进攻字节以便于生成进攻字符串
 
@@ -264,19 +259,19 @@ p $rsp=0x5561dc78
 
 然后提交会得到以下结果,圆满过关!
 
-![image-20240302014929043](https://cdn.jsdelivr.net/gh/zhzvite/picgoroom@img/img/202403020220855.png)
+![终端中的程序执行结果](./assets/lab3-attacklab-07.webp)
 
 或者我们可以选择不在那里注入代码,我们选择在test的栈帧内注入代码,即在0x5561dca8段注入代码!
 
-![image-20240302015226085](https://cdn.jsdelivr.net/gh/zhzvite/picgoroom@img/img/202403020220891.png)
+![补齐后的输入字节布局](./assets/lab3-attacklab-08.webp)
 
 理论成立,实践开始!
 
 圆满通关!
 
-![image-20240302015316019](https://cdn.jsdelivr.net/gh/zhzvite/picgoroom@img/img/202403020220929.png)
+![实验阶段的验证输出](./assets/lab3-attacklab-09.webp)
 
-## Phase_3
+### Phase_3
 
 看一下官方文档:
 
@@ -391,8 +386,6 @@ return strncmp(sval, s, 9) == 0;
   4018f9:	c3                   	retq   
 ```
 
-
-
 Your task is to get CTARGET to execute the code for touch3 rather than returning to test. You must make it appear to touch3 as if you have passed a string representation of your cookie as its argument.`您必须使其显示为touch3，就像您已将cookie的字符串表示形式作为其参数一样。`
 Some Advice:
 • You will need to include a string representation of your cookie in your exploit string. The string should consist of the eight hexadecimal digits (ordered from most to least significant) without a leading “0x.”`您需要在进攻字符串中包含一个代表你cookie的字符串。该字符串应由八个十六进制数字 (从最高到最低有效排序) 组成，没有前导 “0x”。`
@@ -467,15 +460,11 @@ t3.o:     file format elf64-x86-64
 
 若看见以下界面,则恭喜通关!
 
-![image-20240302020227034](https://cdn.jsdelivr.net/gh/zhzvite/picgoroom@img/img/202403020220967.png)
+![终端输出的字节序列](./assets/lab3-attacklab-10.webp)
 
+## Part II: ROP
 
-
-
-
-# Part II: ROP
-
-## 总览
+### 总览
 
 >ROP: Return-Oriented Programming
 >
@@ -527,7 +516,7 @@ Important: The gadget farm is demarcated by functions start_farm and end_farm in
 重要提示：小工具场由 rtarget 副本中的函数 start_farm 和 end_farm 划分。不要尝试从程序代码的其他部分构造小工具。
 ```
 
-## Phase_4
+### Phase_4
 
 Phase_4要求:
 
@@ -535,11 +524,11 @@ For Phase 4,you will repeat the attack of Phase 2, but do so on program RTARGET 
 
 - movq : The codes for these are shown in Figure 3A.
 
-![image-20240229212126798](https://cdn.jsdelivr.net/gh/zhzvite/picgoroom@img/img/202402292127944.png)
+![寄存器间数据传送指令编码表](./assets/lab3-attacklab-11.webp)
 
 - popq : The codes for these are shown in Figure 3B.
 
-![image-20240229212144522](https://cdn.jsdelivr.net/gh/zhzvite/picgoroom@img/img/202402292127952.png)
+![寄存器编号与指令编码表](./assets/lab3-attacklab-12.webp)
 
 - ret : This instruction is encoded by the single byte 0xc3.
 
@@ -567,7 +556,7 @@ Some Advice:
 
 - 需要注意0xc3为标志的ret
 
-- 只需要使用两个gadgets 
+- 只需要使用两个gadgets
 
 我们知道需要的gadget都存在farm.c中,所以我们先farm.c编译再反汇编得到机器指令+地址,便于寻找,输入以下指令
 
@@ -694,19 +683,17 @@ ec 17 40 00 00 00 00 00
 
 若出现以下界面则为成功通关
 
-![image-20240302021056405](https://cdn.jsdelivr.net/gh/zhzvite/picgoroom@img/img/202403020220002.png)
+![实验程序的阶段验证结果](./assets/lab3-attacklab-13.webp)
 
-
-
-## Phase_5
+### Phase_5
 
 > 坚持就是胜利!
 
-![image-20240229212126798](https://cdn.jsdelivr.net/gh/zhzvite/picgoroom@img/img/202402292127944.png)
+![寄存器间数据传送指令编码表](./assets/lab3-attacklab-11.webp)
 
-![image-20240229212144522](https://cdn.jsdelivr.net/gh/zhzvite/picgoroom@img/img/202402292127952.png)
+![寄存器编号与指令编码表](./assets/lab3-attacklab-12.webp)
 
-<img src="https://cdn.jsdelivr.net/gh/zhzvite/picgoroom@img/img/202403020220043.png" alt="image-20240301232923919" style="zoom:200%;" />
+![字节寄存器与操作指令编码](./assets/lab3-attacklab-14.webp)
 
 我们要通过ROP实现touch3的功能,touch3在phase_3的实现如下
 
@@ -810,8 +797,6 @@ cookie 			             <---gadget10       35 39 62 39 39 37 66 61
 ---栈底---
 ```
 
-
-
 编写sol5.txt文档
 
 ```
@@ -839,21 +824,19 @@ fa 18 40  00 00 00 00 00
 ./hex2raw <sol5.txt >sol5r.txt && ./rtarget -q -i sol5r.txt
 ```
 
-
-
 提交一手,完美通关!!!
 
-![image-20240302010809099](https://cdn.jsdelivr.net/gh/zhzvite/picgoroom@img/img/202403020220099.png)
+![实验运行结果和状态](./assets/lab3-attacklab-15.webp)
 
 至此,圆满完成通关!
 
-# 小记
+## 小记
 
 这篇详解是我在第一次做时边做边写的,做完phase_5后又兴致大发开始梳理编写,现在是3月2日的凌晨2:16分,大脑又困又转动.
 
 实话实说,做这个真的很有意思,虽然我看了不少人的答案,毕竟一开始真的不能理解,不过现在大都理解了,这是一共的文件数量,做完整个lab.
 
-![image-20240302021849311](https://cdn.jsdelivr.net/gh/zhzvite/picgoroom@img/img/202403020220164.png)
+![最终实验验证输出](./assets/lab3-attacklab-16.webp)
 
 希望下一次能够独立做出lab!这才是更大的进步!
 

@@ -7,9 +7,8 @@ tags: ["学习笔记", "CS61B"]
 category: "CS61B"
 ---
 
+配置 CS61B 环境需要以下工具：
 
-配置cs61B环境需要以下部件：
-
-- python
-- java
-- git
+- Python
+- Java
+- Git

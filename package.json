@@ -6,6 +6,7 @@
     "dev": "astro dev",
     "dev:network": "astro dev --host",
     "build": "astro check && astro build",
+    "test": "playwright test",
     "preview": "astro preview",
     "preview:network": "astro preview --host",
     "astro": "astro",
@@ -49,6 +50,9 @@
   },
   "devDependencies": {
     "@catppuccin/palette": "1.8.0",
+    "@playwright/test": "^1.66.1",
+    "parse5": "8.1.1",
+    "srcset": "^5.0.3",
     "typescript-eslint": "^8.50.1"
   },
   "packageManager": "pnpm@10.34.10"

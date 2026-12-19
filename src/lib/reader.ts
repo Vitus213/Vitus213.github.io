@@ -35,10 +35,26 @@ document.addEventListener("astro:page-load", () => {
   const saved = Number(localStorage.getItem(key));
   if (saved && !location.hash && !scrollY) scrollTo({ top: saved, behavior: "instant" });
 
+  // Several near-end headings can share a single, clamped scroll position.
+  let requested = -1;
+  let wasAtEnd = false;
+  function followHash() {
+    requested = headings.findIndex(heading => heading.matches(":target"));
+    update();
+  }
+  window.addEventListener("hashchange", followHash, { signal });
+  document.querySelector<HTMLElement>(".outline-nav")?.addEventListener("click", event => {
+    const link = (event.target as Element).closest("a");
+    // ClientRouter can update the fragment without dispatching hashchange.
+    if (link && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) {
+      requested = links.indexOf(link);
+      update();
+    }
+  }, { signal });
   let active = -1;
   let anchorTop = 0;
   function resize() {
-    anchorTop = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) + 6;
+    anchorTop = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop);
     update();
   }
   function update() {
@@ -49,10 +65,18 @@ document.addEventListener("astro:page-load", () => {
     let lo = 0, hi = headings.length;
     while (lo < hi) {
       const mid = (lo + hi) >>> 1;
-      if (headings[mid].getBoundingClientRect().top <= anchorTop) lo = mid + 1;
+      if (headings[mid].getBoundingClientRect().top <= anchorTop + 6) lo = mid + 1;
       else hi = mid;
     }
-    const next = lo - 1;
+    // Short final sections may never reach the sticky header.
+    const atEnd = scrollY > 0 && scrollY + innerHeight >= document.documentElement.scrollHeight - 1;
+    if (wasAtEnd && !atEnd) requested = -1;
+    wasAtEnd = atEnd;
+    let next = lo - 1;
+    if (atEnd) {
+      const target = headings[requested];
+      next = target && target.getBoundingClientRect().top >= anchorTop - 1 ? requested : headings.length - 1;
+    }
     if (active === next) return;
     links[active]?.removeAttribute("aria-current");
     active = next;
@@ -68,6 +92,7 @@ document.addEventListener("astro:page-load", () => {
     if (scrollY > 100 && article!.getBoundingClientRect().bottom > innerHeight) localStorage.setItem(key, String(scrollY));
     else localStorage.removeItem(key);
   }
+  if (location.hash) followHash();
   resize();
   window.addEventListener("scroll", update, { passive: true, signal });
   const observer = new ResizeObserver(resize);

@@ -2,18 +2,41 @@
 import "remark-github-blockquote-alert/alert.css";
 ---
 <style is:global>
+  article .katex { font-size: 1.08em; color: inherit; }
   article .katex-display { overflow-x: auto; overflow-y: hidden; padding-block: 3px; }
   article img[src^="data:image/svg"] { background: white; padding: .75rem; }
   article .markdown-alert-title { gap: .5rem; font-family: var(--font-sans); }
   article .code { position: relative; }
   article .code > pre { padding-top: 2.8rem; }
-  article .code::before, article .code button {
+  article .code::before, article .code-copy {
     position: absolute; top: .5rem; padding: .1rem .6rem; font: .8rem/1.6 var(--font-sans);
   }
   article pre.astro-code { background: var(--surface) !important; color: var(--text) !important; border: 1px solid var(--edge); }
   article .code::before { content: attr(data-lang); left: .5rem; color: var(--muted); }
-  article .code button { right: .5rem; color: var(--accent); background: var(--tint); min-height: 1.85rem; }
-  article .code button:hover { background: var(--selected); }
+  article .code-copy { right: .5rem; color: var(--accent); background: var(--tint); min-height: 1.85rem; }
+  article .code-copy:hover { background: var(--selected); }
+  /* Lines are blocks, so the newlines between them collapse instead of leaving blank lines. */
+  article pre.astro-code code { white-space: normal; }
+  article pre.astro-code .line { display: block; min-height: 1lh; white-space: pre; }
+  article pre.astro-code .highlighted {
+    margin-left: -3px; border-left: 3px solid var(--accent); min-width: 100%; width: max-content;
+    background: color-mix(in srgb, var(--accent) 12%, transparent);
+  }
+  article pre[data-lines] { counter-reset: line; }
+  article pre[data-lines] .line::before {
+    content: counter(line) / ""; counter-increment: line;
+    display: inline-block; min-width: 2.5em; margin-right: 1.5em; text-align: right; color: var(--muted);
+    -webkit-user-select: none; user-select: none;
+  }
+  /* Matches `fold` in the script. Only JavaScript folds; print and plain HTML show every line. */
+  article pre[data-folded] .line:nth-child(n+31) { display: none; }
+  article .code-fold {
+    display: block; width: 100%; padding: .3rem .75rem; color: var(--muted);
+    font: .8rem/1.6 var(--font-sans); border: 1px solid var(--edge); border-top: 0;
+    border-radius: 0 0 var(--panel-radius) var(--panel-radius);
+  }
+  article .code-fold:hover { color: var(--accent); background: var(--tint); }
+  article .code:has(.code-fold) > pre { border-bottom: 0; border-radius: var(--panel-radius) var(--panel-radius) 0 0; }
   article .markdown-alert {
     --color-accent-fg: var(--blue); --color-accent-emphasis: var(--blue);
     --color-success-fg: var(--green); --color-success-emphasis: var(--green);
@@ -30,13 +53,36 @@ import "remark-github-blockquote-alert/alert.css";
   }
   :is(.medium-zoom-overlay, .medium-zoom-image--opened) { z-index: 60; }
   @media print {
-    article .code::before, .medium-zoom-overlay, .medium-zoom-image--opened { display: none; }
+    article .code::before, article .code button, .medium-zoom-overlay, .medium-zoom-image--opened { display: none; }
     article .code pre { padding-top: .8em; }
+    article pre[data-folded] .line:nth-child(n+31) { display: block; }
+    article pre.astro-code .line { white-space: pre-wrap; }
   }
 </style>
 <script>
   import zoom from "medium-zoom";
   import { reading } from "@consts";
+
+  // Keep in sync with `.line:nth-child(n+31)` in the stylesheet.
+  const fold = 30;
+
+  function foldButton(pre: HTMLElement, more: number) {
+    const button = document.createElement("button");
+    button.className = "code-fold";
+    const render = (open: boolean) => {
+      pre.toggleAttribute("data-folded", !open);
+      button.setAttribute("aria-expanded", String(open));
+      button.textContent = open ? "Collapse" : `Expand ${more} more lines`;
+    };
+    button.onclick = () => {
+      const open = button.getAttribute("aria-expanded") !== "true";
+      render(open);
+      // Collapsing shrinks the block, which can leave the button above the viewport.
+      if (!open) button.scrollIntoView({ block: "nearest" });
+    };
+    render(false);
+    return button;
+  }
 
   function copyButton(label: string, text: () => string, anchor = false) {
     const button = document.createElement("button");
@@ -70,16 +116,22 @@ import "remark-github-blockquote-alert/alert.css";
       }, true));
     }
     for (const pre of article.querySelectorAll<HTMLElement>("pre.astro-code")) {
+      // Empty blocks vanish from copied selections in every engine; a <br> keeps blank lines.
+      for (const line of pre.querySelectorAll(".line:empty")) line.append(document.createElement("br"));
       const box = document.createElement("div");
       box.className = "code";
-      box.dataset.lang = pre.dataset.language || "text";
+      box.dataset.lang = pre.dataset.lang ?? pre.dataset.language ?? "text";
       pre.replaceWith(box);
       box.append(pre);
       if (reading.codeCopy) box.append(copyButton("Copy code", () => pre.textContent ?? ""));
+      const more = pre.querySelectorAll(".line").length - fold;
+      if (more > 0) box.append(foldButton(pre, more));
     }
     if (!reading.imageZoom) return;
     const targets = article.querySelectorAll<HTMLImageElement>("img:not(a img)");
     if (!targets.length) return;
+    // Responsive images download a small candidate; zooming opens the original.
+    for (const image of targets) if (image.srcset) image.dataset.zoomSrc = image.src;
     const images = zoom(targets, { margin: 24, background: "var(--base)" });
     document.addEventListener("astro:before-swap", () => images.detach(), { once: true });
   });

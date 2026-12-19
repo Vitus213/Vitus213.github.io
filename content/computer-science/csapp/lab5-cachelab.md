@@ -8,20 +8,19 @@ tags: ["学习笔记", "CSAPP"]
 category: "CSAPP"
 ---
 
-
 > 前前后后看了一个星期的关于optimization programmer 和cache 方面的知识,虽然没有打开课本,但想直接做做,课本属实有点厚,主要是想快刀斩乱麻
 >
 > 太难啦!!!!
 
-# 预备知识
+## 预备知识
 
-## Rules and Tips
+### Rules and Tips
 
 >[WriteUp](http://csapp.cs.cmu.edu/3e/cachelab.pdf)，本lab的规则与评分标准。
 >[书本内容及实验](https://www.cs.cmu.edu/afs/cs/academic/class/15213-f15/www/recitations/rec07.pdf)，这个ppt其实非常好，回顾了书本上的内容，对实验部分也给予了一定的引导作用。
 >[分块技术](http://csapp.cs.cmu.edu/public/waside/waside-blocking.pdf)，CMU早年的一篇文章，配合Lab食用体验更佳。
 
-## 小函数
+### 小函数
 
 - [getopt用法](https://blog.csdn.net/afei__/article/details/81261879),能在给定的命令参数中挑出选项,识别不同种类的参数
 
@@ -85,23 +84,23 @@ FILE *fp = NULL;
     }
 ```
 
-## Cache寻址
+### Cache寻址
 
 缓存长什么样?
 
-![image-20240312163438221](https://cdn.jsdelivr.net/gh/zhzvite/picgoroom@img/img/202403122023552.png)
+![缓存的组、行和块结构](./assets/lab5-cachelab-01.webp)
 
 故缓存中的每个Cache_line由Valid_bits和Tag和Block构成,每个Set由有多个E,每个E有多个line.具体可以看视频,要是看不懂的话,可以看[课程视频](https://www.bilibili.com/video/BV1iW411d7hd?p=12).
 
 相信你现在懂了,那我们再看看怎么寻址吧!
 
-![image-20240312163819510](https://cdn.jsdelivr.net/gh/zhzvite/picgoroom@img/img/202403122023597.png)
+![地址中的标记、组索引与块偏移](./assets/lab5-cachelab-02.webp)
 
 每一个内存对缓存的映射大都符合这种情况,有一个tag,有一个set index,有一个Block offset.了解了解就可以开始做题了!
 
 **希望上面的每个链接你都能细致的看完,不然的话就要像我一样没有完备的知识架构体系而不断的上网查资料了,这就是精华!!!**
 
-# Part 1 LRU Cache
+## Part 1 LRU Cache
 
 目的:在给定的csim.c文件中编写填充,实现一个基于LRU策略的Cache simulator,该模拟器可以模拟在一系列的数据访问中cache的hit、miss与eviction的情况，其中，需要eviction行时，用LRU替换策略进行替换。
 
@@ -111,23 +110,18 @@ cache模拟器需要能处理一系列如下的命令：
 
 ​    其中各参数意义如下：
 
-1. -h：输出帮助信息的选项；
-
-2. -v：输出详细运行过程信息的选项；
-
-3. -s：组索引的位数(意味着组数S=2^s^)；
-
-4. -E：每一组包含的行数；
-
-5. -b：偏移位的宽度(意味着块的大小为B=2^b^);
-
-6. -t：输入数据文件的路径(测试数据从该文件里面读取)。
+1. `-h`：输出帮助信息的选项。
+2. `-v`：输出详细运行过程信息的选项。
+3. `-s`：组索引位数，组数 $S = 2^s$。
+4. `-E`：每一组包含的行数。
+5. `-b`：块内偏移位数，块大小 $B = 2^b$ 字节。
+6. `-t`：输入数据文件的路径(测试数据从该文件里面读取)。
 
 ———————————————
 
 **接下来分别讲解每个函数的思路和代码实现:**
 
-## sf
+### sf
 
 在这个函数里面我要做的是把输入的,在命令行中的参数全部提取出来,这里采取的是getopt函数(注意加上他的头文件),要是你学会了他的用法那就不难了,opt会依次获取每一个选项`h,v,s,E,b,t`要是有就会读入,要是有冒号的话还会读入后面的参数,存在optarg中,通过atoi函数可以直接将字符串转换成整数!完美解决第一个小函数
 
@@ -172,7 +166,7 @@ void sf(int argc,char ** argv){
 }
 ```
 
-## PrintUsage
+### PrintUsage
 
 这个函数可要可不要,我随便写的
 
@@ -194,7 +188,7 @@ void printUsage()
 }
 ```
 
-## init_Cache
+### init_Cache
 
 接下来,开始给Cache分配空间,我们要使用lru策略,所以每一个cache的组成部分都要有valid_bits和tag和stamp(时间戳),三部分构成,考虑到其就像一个二维数组,故我们用一个结构体二维数组来模拟
 
@@ -231,11 +225,11 @@ void init_cache()
 }
 ```
 
-## simulate_cache
+### simulate_cache
 
 模拟cache,首先检验我们得到的t路径能不能用,若fp是一个空指针,则该文件不存在,输出错误信息.然后就要通过while循环和fscanf函数来读取给定的trace文件夹中的指令
 
-![image-20240312190510123](https://cdn.jsdelivr.net/gh/zhzvite/picgoroom@img/img/202403122023645.png)
+![缓存访问序列](./assets/lab5-cachelab-03.webp)
 
 显然,里面的指令都是一个operation+address+size,由给定的write up中说到,不用统计I这个指令,所以我们只用考虑Load,Store和Modify三个指令,Modify可以理解为L+S,所以我们通过fscanf得到指令选项后,'L','S'都只要更新一次,'M'要更新两次,同时每次读取文件的其中一行我们都要模拟缓存的LRU策略,更新时间戳.
 
@@ -276,7 +270,7 @@ void simulate_cache()
 
 当然在遍历完trace文件后,我们要记得关闭文件夹指针,同时挨个挨个释放malloc分配的空间.毕竟有借有还,再借不难!
 
-## update
+### update
 
 这里我们这样模拟:对于传进来的地址,我们先要拆出他的set_index,拆出他的tag,Block Offset的位数由给定的-b参数决定,set_index由-s的参数决定,故我们通过进制位移得到如下:
 
@@ -333,7 +327,7 @@ void update(unsigned int address)
 }
 ```
 
-## update_stamp
+### update_stamp
 
 更新时间戳很简单,就是把合法情况全遍历一遍,时间戳都加一
 
@@ -349,9 +343,7 @@ void update_stamp()
 }
 ```
 
-
-
-## 总体代码:
+### 总体代码:
 
 ```c
 #include "cachelab.h"
@@ -530,23 +522,21 @@ int main(int argc, char **argv)
 }
 ```
 
-# Part_2 Block
+## Part_2 Block
 
+### 注意事项
 
-
-## 注意事项
-
-### 限制条件
+#### 限制条件
 
 给定的是s=5,E=1,b=5;故S=1<<s  ==>  S=32
 
 故一共有32组set,每组1line,每line有32Bytes,由tran.c内的函数可知,矩阵中存的是int类型的数组 故每个cache_line能存8个int 变量
 
-### Rules
+#### Rules
 
 >• Your code in trans.c must compile without warnings to receive credit.
 >
->• You are allowed to deﬁne at most 12 local variables of type int per transpose function.1 
+>• You are allowed to deﬁne at most 12 local variables of type int per transpose function.1
 >
 >• You are not allowed to side-step the previous rule by using any variables of type long or by using any bit tricks to store more than one value to a single variable.
 >
@@ -558,7 +548,7 @@ int main(int argc, char **argv)
 >
 >• You are NOT allowed to deﬁne any arrays in your code or to use any variant of malloc.
 
-## Eg:4*4
+### Eg:4*4
 
 > 因为题目条件,一个set只有一个line,一个line里面只有一个block,所以我们说的line和block在part_2里面几乎可以划为等价符号.
 
@@ -566,7 +556,7 @@ int main(int argc, char **argv)
 
 我们分别用朴素代码跑一遍
 
-![image-20240312100228129](https://cdn.jsdelivr.net/gh/zhzvite/picgoroom@img/img/202403122023684.png)
+![矩阵转置时的读写方向](./assets/lab5-cachelab-04.webp)
 
 ```c
 # 朴素代码
@@ -589,7 +579,7 @@ make && ./test-trans -M 4 -N 4
 
 结果如下
 
-```(空)
+```text
 hits:15, misses:22, evictions:19
 ```
 
@@ -644,19 +634,15 @@ for( i=0;i<3;i+=2){
 
 测试结果如下:
 
-```(空)
+```text
 hits:29, misses:8, evictions:5
 ```
 
 miss数大量减少,所以要是可以理解的话,我们就继续往下看趴!
 
+### Phase_1:32*32
 
-
-
-
-## Phase_1:32*32
-
-### 通关思路
+#### 通关思路
 
 依据ppt的内容,我们往分块方向上去讨论,8*8分块,因为一个cache_line只能存8个int,所以我们使用8\*8的分块形式能恰好利用到前八行由下面的图可以看出,除却对角线上的元素,对应色块的转置采用8\*8几乎是互不干扰的,因为其映射的地址不一样,所以我们将cache划分成从上往下共四份是有用的.所以我们在每个分块里单独进行转置,能减少很多次因为冲突而导致的Miss.
 
@@ -675,11 +661,11 @@ void trans_1(int M,int N,int A[N][N],int B[N][N]){
 
 然后便会得到以下结果
 
-![image-20240312103414780](https://cdn.jsdelivr.net/gh/zhzvite/picgoroom@img/img/202403122023722.png)
+![转置测试的缓存统计](./assets/lab5-cachelab-05.webp)
 
 对角线图示:
 
-![image-20240312110516371](https://cdn.jsdelivr.net/gh/zhzvite/picgoroom@img/img/202403122023761.png)
+![按颜色区分的矩阵分块](./assets/lab5-cachelab-06.webp)
 
 Miss:343离满分差了一点,我们发现色块之间的转置其实已经优化到上限了,现在要优化的就是对角线,因为对角线上的快存在原地转置的问题,比如A[0,0]和B[0,0]对应的位置其实是一样的,在这里面要是不特殊操作那发生的情况就类似于4\*4的情况.要是你对4\*4的例子理解透彻的话,那很简单,我们只用把A一整行的8个int全部都取出来,存在8个局部变量中,再转置到b,这样就能大大简化eviction的数量了.
 
@@ -724,11 +710,11 @@ void trans_2(int M,int N ,int A[M][N],int B[M][N])
 
 Miss数为287个,达到满分标准
 
-![image-20240312103528506](https://cdn.jsdelivr.net/gh/zhzvite/picgoroom@img/img/202403122023797.png)
+![矩阵转置的缓存未命中次数](./assets/lab5-cachelab-07.webp)
 
-### 最简优化思路
+#### 最简优化思路
 
-但是理论值256?(32*4\*2=256不包括Valgrind模拟产生的开销),可以考虑再优化.
+理论值为 $32 \times 4 \times 2 = 256$，不包括 Valgrind 模拟产生的开销，可以考虑再优化。
 
 我们想想,还有哪里会消耗呢?色块已经到上限了,那还是继续考虑对角线上的块.我们考虑到,每次我们都是这样做的,模拟下流程:
 
@@ -793,9 +779,9 @@ int i,j,m,n,x1,x2,x3,x4,x5,x6,x7,x8;
 hits:2242, misses:259, evictions:227
 ```
 
-## Phase_2:64*64
+### Phase_2:64*64
 
-### 正常解法
+#### 正常解法
 
 矩阵长宽各变成32*32的一倍,那简单,我们直接把之前做的矩阵优化丢进去一测试,完蛋!
 
@@ -806,7 +792,7 @@ func 2 (进行8*8的分块,并且优化对角线): hits:3586, misses:4611, evict
 
 相较于给定的朴素函数竟然只有这么点提升,怎么回事呢?我们直接将把路径跟踪一下,不得了
 
-![image-20240312112124338](https://cdn.jsdelivr.net/gh/zhzvite/picgoroom@img/img/202403122023839.png)
+![不同分块实现的测试结果](./assets/lab5-cachelab-08.webp)
 
 怎么会有这么多个miss eviction呢?一看地址,发现A load是没问题的,但是B Store就出现了问题,每次的后四个块地址就映射到前四个块的地址了,这小陷阱竟然被我发现了(逃,所以我们初步想一想是不是该进行8*4的分块来进行操作呢,说办就办
 
@@ -824,7 +810,7 @@ void trans_4(int M,int N,int A[M][N],int B[M][N]){
 
 很快的得到了miss为
 
-```(空)
+```text
 hits:6354, misses:1843, evictions:1811
 ```
 
@@ -846,7 +832,7 @@ void trans_5(int M,int N,int A[M][N],int B[M][N]){
 
 可以得到以下结果
 
-```(空)
+```text
 hits:6498, misses:1699, evictions:1667
 ```
 
@@ -860,19 +846,19 @@ hits:6498, misses:1699, evictions:1667
 
 这是我们要转置的区域,虽然我们想8\*4的转置,但还是建立在8*8的区域上面去转置的,画图真的能帮助分析理解,为了尽量减少冲突造成的miss,毕竟考虑到对角线的各种映射冲突导致的miss,我们尽量在读完一行后不再读它,所以每次用8个x来最大可能地保存值,从而让miss数尽可能的低
 
-![image-20240312121524725](https://cdn.jsdelivr.net/gh/zhzvite/picgoroom@img/img/202403122023885.png)
+![对角线分块的访问位置](./assets/lab5-cachelab-09.webp)
 
 所以为了不再访问前四行,我们把那些元素都取出来,顺便把元素提前转置了,之后直接平移就可以了
 
-![image-20240312121624903](https://cdn.jsdelivr.net/gh/zhzvite/picgoroom@img/img/202403122023933.png)
+![子块之间的数据移动](./assets/lab5-cachelab-10.webp)
 
 有八个局部变量,所以我们先把{1}位置四个值存起来,然后把{2}位置的值丢进去,然后就可以不读这一行了,读第五行然后把存下来的关于{1}的值平移下去,重复四遍这种行为就好了.
 
-![image-20240312201713022](https://cdn.jsdelivr.net/gh/zhzvite/picgoroom@img/img/202403122023975.png)
+![转置过程中元素的临时存放位置](./assets/lab5-cachelab-11.webp)
 
 最后再转置后四行的后四列,这就是常规转置了,合理利用8个局部变量.
 
-![image-20240312121719152](https://cdn.jsdelivr.net/gh/zhzvite/picgoroom@img/img/202403122023019.png)
+![交换前后标出的子矩阵](./assets/lab5-cachelab-12.webp)
 
 当然我们在这里还是可以考虑对角线原地转置导致的miss,但对于一个8*4的块来说还是比较复杂的,等我以后牛逼了再来讨论(2024.3.12)
 
@@ -915,15 +901,15 @@ void trans_6(int M,int N,int A[M][N],int B[M][N]){
 
 得到的miss数量为
 
-```(空)
+```text
 hits:9066, misses:1179, evictions:1147
 ```
 
-### 最优解法
+#### 最优解法
 
 [最优解法逼近理论最优1024](https://zhuanlan.zhihu.com/p/387662272),这是别人写的,我没尝试,累了.
 
-## Phase_3:61*67
+### Phase_3:61*67
 
 尝试不同的分块方式
 
@@ -945,8 +931,6 @@ void trans_7(int M, int N, int A[N][M], int B[M][N]){
 
 miss数量:
 
-
-
 | 分块规模 | Miss数量 |
 | :------: | :------: |
 |   4×4    |   2425   |
@@ -966,15 +950,13 @@ miss数量:
 
 如图:
 
-![image-20240312155938912](https://cdn.jsdelivr.net/gh/zhzvite/picgoroom@img/img/202403122023057.png)
+![转置优化后的测试结果](./assets/lab5-cachelab-13.webp)
 
 完美收官,并且miss数尽量达到最小!
 
-# Lab小结
+## Lab小结
 
-
-
-## Part_1
+### Part_1
 
 这次的lab真的是比之前的难太多了,part_1还是好的,偷偷看了看别人的参考答案就码出来了,分情况讨论下几种miss,hit,eviction,主要能学习到以下几个函数的用法,分别是
 
@@ -988,10 +970,10 @@ miss数量:
 
   第一次体会到如何从大量数据中快速读取所需要的信息,也才知道原来main函数是有默认参数的,并且默认参数是这样的意思`int argc char ** argv`,确实有意思,美中不足的是这个lab不用考虑Block太小了导致存放数据要横跨两个Block的这种情况(可能有这种情况吧?)所以我们不用考虑B的大小对miss与否的影响,降低了部分难度
 
-## Part_2
+### Part_2
 
 Part_2确实是把我恶心坏了,坏透了的那种,从4*4开始就开始困惑,大脑在这几天一直在模拟cache的运行,各种冲突对撞,又因为有好多不知道的,网上的解析也没有说明的小东西,故而越发困惑,当然也在不断的实操中了解加深了Cache的运行(超简单版本),明白了其基本理念,虽然啊,鼠鼠我还是没有写作业(csapp课本上的),也没有看课本,只是听完了教授的课程,对着ppt和pdf和网上的一大堆教程开始硬抗着这恶心的lab.
 
 不管之后会忘记多少,现在先做了再说,再把这教程敲完,把自己不会的全部补上,供后来人学习.便是鼠鼠我的价值.
 
-## [参考链接Part_2](https://blog.csdn.net/qq_42241839/article/details/122984159)
+### [参考链接Part_2](https://blog.csdn.net/qq_42241839/article/details/122984159)

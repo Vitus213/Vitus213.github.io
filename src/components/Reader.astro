@@ -13,8 +13,11 @@ const { title, date, updated, toc, layoutMode } = entry.data;
 const { category, series, tags, items, index, related } = context;
 const project = entry.collection === "projects" ? entry.data : null;
 const [job] = project ? await getCollection("work", job => job.data.project === entry.id) : [];
-const chapters = headings.filter(h => h.depth <= reading.maxDepth && !(h.depth === 1 && h.text === title));
-const showOutline = chapters.length && (toc ?? (reading.toc && chapters.length >= reading.minHeadings));
+const sections = headings.filter(h => !(h.depth === 1 && h.text === title));
+const firstDepth = sections.reduce((depth, h) => Math.min(depth, h.depth), 6);
+const chapters = sections.filter(h => h.depth < firstDepth + reading.maxDepth);
+const minimum = toc === true ? 1 : (toc ?? reading.toc) ? reading.minHeadings : 0;
+const showOutline = minimum > 0 && chapters.length >= minimum;
 const showSeries = reading.seriesNavigation && items.length > 1;
 const body = (entry.body ?? "").replace(/!?\[([^\]]*)\]\([^)]+\)/g, "$1");
 const chinese = body.match(/\p{Script=Han}/gu)?.length ?? 0;
@@ -23,7 +26,8 @@ const minutes = Math.max(1, Math.ceil(chinese / reading.chinesePerMinute + words
 const iso = (value: Date) => value.toISOString().slice(0, 10);
 ---
 {reading.progress && <div id="progress" aria-hidden="true"></div>}
-<div class="reader" data-focus={String(layoutMode === "reading")} data-category={category?.url}>
+<div class="reader" data-focus={String(layoutMode === "reading")} data-category={category?.url}
+  data-toc-min={minimum} data-toc-depth={reading.maxDepth}>
   {showSeries && series && <details class="rail series" data-pagefind-ignore>
     <summary>{series.title} · {index + 1} / {items.length}</summary>
     <nav aria-label="Series posts">
@@ -33,7 +37,7 @@ const iso = (value: Date) => value.toISOString().slice(0, 10);
   {!!showOutline && <details class="rail outline-nav" data-pagefind-ignore>
     <summary>On this page</summary>
     <nav aria-label="On this page">
-      {chapters.map(h => <a href={"#" + h.slug} data-anchor={h.slug} data-depth={h.depth}>{h.text}</a>)}
+      {chapters.map(h => <a href={"#" + h.slug} data-anchor={h.slug} data-depth={h.depth - firstDepth + 1}>{h.text}</a>)}
     </nav>
   </details>}
   <div class="paper">

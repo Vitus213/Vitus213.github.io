@@ -8,8 +8,6 @@ tags: ["fluent", "shell"]
 category: "EATPOOP"
 ---
 
-
-
 > 用命令行安装了无数次oh-my-posh,我无奈大喊holy-shit!
 
 ## 一、安装
@@ -21,7 +19,7 @@ category: "EATPOOP"
 现在的oh-my-posh可以直接从Microsoft Store下载exe文件安装了，别去折腾命令行的命令了，速度太慢了。
 安装完成后，如果是windows系统，推荐Windows Terminal（没有的话在Microsoft Store里安装）下启动powershell,推荐在商店中下载安装`fluent terminal`。
 
-![image-20240225214958894](https://cdn.jsdelivr.net/gh/zhzvite/picgoroom@img/img/202402252205681.png)
+![终端设置界面](./assets/fluent-terminal-01.webp)
 
 ## 二、配置
 
@@ -41,15 +39,11 @@ category: "EATPOOP"
 
 用管理员身份打开Fluent Terminal，在界面中按下 ctrl+ shift+，后，会打开一个界面
 
-![image-20240225215041822](https://cdn.jsdelivr.net/gh/zhzvite/picgoroom@img/img//202402252205681.png)
+![终端设置界面](./assets/fluent-terminal-01.webp)
 
 选择终端,更改字体
 
-![image-20240225215109949](https://cdn.jsdelivr.net/gh/zhzvite/picgoroom@img/img/202402252205721.png)
-
-
-
-
+![选择 MesloLGL NF 字体](./assets/fluent-terminal-02.webp)
 
 记得保存，新开一个窗口,看字体改变.
 
@@ -79,8 +73,6 @@ notepad $PROFILE
 oh-my-posh init pwsh --config C:\Users\用户名\AppData\Local\Programs\oh-my-posh\themes\catppuccin.omp.json |Invoke-Expression
 ```
 
-
-
 新开一个窗口,看脚本有无运行.
 
 > 若出现以下错误:
@@ -107,7 +99,7 @@ Get-PoshThemes
 
 最后会得到所有主题的路径
 
-![image-20240225215638983](https://cdn.jsdelivr.net/gh/zhzvite/picgoroom@img/img/202402252205758.png)
+![终端输出主题文件路径](./assets/fluent-terminal-03.webp)
 
 复制路径,在这里比如我想使用`catppuccin`的主题,那么我就输入
 
@@ -117,7 +109,7 @@ notepad $profile
 
 然后更改命令为如下路径
 
-![image-20240225215821096](https://cdn.jsdelivr.net/gh/zhzvite/picgoroom@img/img//202402252205792.png)
+![命令路径的设置位置](./assets/fluent-terminal-04.webp)
 
 新开一个窗口,观察主题有无发生改变,在这个过程中很可能会出现一些图标不显示，显示一半，或者各种方框乱码，那都是字体的问题，多重启windows Terminal几次，总会成功的。
 
@@ -131,7 +123,7 @@ Install-Module PSReadLine
 
 若出现如下提示：
 
-![image-20240421230608222](https://cdn.jsdelivr.net/gh/zhzvite/picgoroom@img/img/202404212306425.png)
+![终端启动时的错误提示](./assets/fluent-terminal-05.webp)
 
 则输入以下命令：
 

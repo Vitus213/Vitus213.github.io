@@ -8,8 +8,7 @@ tags: ["docker", "CSAPP"]
 category: "CSAPP"
 ---
 
-
-# Docker安装Csapp环境
+## Docker安装Csapp环境
 
 >注意：arm64架构的cpu使用docker会安装arm 64 架构的ubuntu，而有论文表明arm64架构的ubuntu不支持gcc -m32的参数编译，建议使用m系列芯片的macbook放弃配置csapp环境或者使用Vmware box安装虚拟机尝试配置!
 >
@@ -40,7 +39,7 @@ docker run --name csapp -itd linxi177229/csapp
    cd datalab/datalab-handout
    make clean && make && ./btest
    ```
-   
+
 5. GDB安装（bomblab需要使用）
 
 在这个doker中默认是没有安装gdb的,所以为了在bomblab中进行gdb的使用,我们需要在doker中安装gdb,该doker镜像是基于ubuntu20.04的,故我们直接在终端使用命令
@@ -58,9 +57,9 @@ gdb bomb
 
 然后开始实验吧!~~这个点废了我一个晚上才弄明白~~
 
-# Ubuntu安装CSAPP环境
+## Ubuntu安装CSAPP环境
 
-1. 虚拟机 安装 Ubuntu20.04，这个比较简单，找一篇博客就行，**不过记得用 VMware pro 16，很方便 ssh，
+1. 虚拟机 安装 Ubuntu20.04，这个比较简单，找一篇博客就行，**不过记得用 VMware Pro 16**，很方便 SSH。
 
 2. CSAPP 环境配置，首先如果你用的是 Ubuntu20.04 及以下，那么你可以直接运行下面的脚本，就可以安装好 操作都很简单，就几行命令而已，Docker 方法适用性更加广，目前大多数操作系统都支持。
 
@@ -89,15 +88,15 @@ cd datalab/datalab-handout
 make clean && make && ./btest
 ```
 
-# Mac Chip 安装CSAPP环境
+## Mac Chip 安装CSAPP环境
 
-## 拉取Ubuntu18.04
+### 拉取Ubuntu18.04
 
 ```
 docker pull ubuntu:18.04
 ```
 
-## 创建Ubuntu(x86)容器
+### 创建Ubuntu(x86)容器
 Docker默认创建的是arm架构的Ubuntu，如果没有指定为amd64，将无法安装gcc -m32
 
 ```
@@ -112,7 +111,7 @@ docker run  -it --platform linux/amd64 --name=csapp ubuntu:18.04
 
 我用VSC进行附加，所以就不挂载本地容器了。
 
-## 安装环境
+### 安装环境
 
 1. 更新apt软件源
 
@@ -148,30 +147,30 @@ sudo apt-get install gdb
 
 据说GDB还使用不了，但我这十天是在家里面使用mac完成任务，所以会尽力克服问题，速通malloclab然后转战区块链！
 
-### 参考链接
+#### 参考链接
 
 [MacOS(M1)下创建Docker Ubuntu容器搭建CSAPP实验环境并运行_docker配置csapp环境-CSDN博客](https://blog.csdn.net/weixin_52693116/article/details/133149517)
 
 [Mac M1配置Docker CentOS（x86）的CSAPP实验环境 - 知乎 (zhihu.com)](https://zhuanlan.zhihu.com/p/502375486?utm_id=0)
 
-# 环境安装时的截图
+## 环境安装时的截图
 
 下面的截图是包括了用docker配置xv6环境
 
-## CMD截图
+### CMD截图
 
-[![](https://cdn.jsdelivr.net/gh/zhzvite/picgoroom@img/img/202402071315215.jpg)](https://pic.imgdb.cn/item/65a3b395871b83018aa824cd.jpg)
+![在命令提示符中启动实验容器](./assets/environment-01.webp)
 
-## Docker截图
+### Docker截图
 
-[![](https://cdn.jsdelivr.net/gh/zhzvite/picgoroom@img/img/202402071315227.jpg)](https://pic.imgdb.cn/item/65a3b5d3871b83018aafffff.jpg)
+![Docker Desktop 中的实验容器](./assets/environment-02.jpeg)
 
-## Vscode截图
+### Vscode截图
 
-[![](https://cdn.jsdelivr.net/gh/zhzvite/picgoroom@img/img/202402071315236.jpg)](https://pic.imgdb.cn/item/65a3b64c871b83018ab1ab98.jpg)
+![VS Code 连接容器后的工作区](./assets/environment-03.jpeg)
 
 > 配置环境主打一个能用就好，不要过多的纠结。
 
-# Good Luck
+## Good Luck
 
 菜就多练，输不起就别玩

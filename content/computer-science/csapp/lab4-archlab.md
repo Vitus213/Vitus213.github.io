@@ -8,7 +8,6 @@ tags: ["学习笔记", "CSAPP"]
 category: "CSAPP"
 ---
 
-
 > **~~是个屁的邂逅~~**.
 >
 > 为什么这个lab做的时间比cachelab要晚呢?主要是我看小土刀只做了7个lab,然后我又不想看chapter4,导读也说不用看我直接就跳了.谁知道做完cachelab后我把做好的lab一上传,发现我库里有8个lab,然后找到了[lab assignment](https://csapp.cs.cmu.edu/3e/labs.html),原来我直接把这个lab给忽略了,所以呀,现在要掉头回来干这个lab.
@@ -21,30 +20,30 @@ category: "CSAPP"
 
 - [Selfstudy handout](http://csapp.cs.cmu.edu/3e/buflab32-handout.tar)
 
-# 总览
+## 总览
 
 我们要做Part A,B,C,其中A和B是C的基础,pdf里面说A和B比较简单,C比较难
 
 Y86_64常用指令集
 
-![image-20240314230447240](https://cdn.jsdelivr.net/gh/zhzvite/picgoroom@img/img/202403180004832.png)
+![Y86 实验目录结构](./assets/lab4-archlab-01.webp)
 
-- irmovq指令表示将一个**立即数**存进一个**寄存器**中 
+- irmovq指令表示将一个**立即数**存进一个**寄存器**中
 - rrmovq指令表示将一个**寄存器中的值**存进一个**寄存器**中
 - rmmovq指令表示将一个**寄存器中的值**存进一个**内存地址所对应的内存**中
 - mrmovq指令表示将一个**内存中的值**存进一个**寄存器**中
 
 所以我们要注意，没有mmmovq，不能将内存中的值和内存中的值进行直接转移，需要拿寄存器存起来。
 
-# Part A
+## Part A
 
 > 一开始还在纳闷为啥part_A没有教程，自己一做，发现确实简单，就是一些指令的运用热身罢了。坚持坚持，都能做出来的啦！
 
-## Sum.ys
+### Sum.ys
 
 > RULES:
 >
-> Write a Y86-64 program sum.ys that iteratively sums the elements of a linked list. Your program should consist of some code that sets up the stack structure, invokes a function, and then halts. 
+> Write a Y86-64 program sum.ys that iteratively sums the elements of a linked list. Your program should consist of some code that sets up the stack structure, invokes a function, and then halts.
 > In this case,the function should be Y86-64 code for a function (sum list) that is functionally equivalent to the C sum list function in Figure 1.
 >
 > 写一个Y86-64程序sum.ys，迭代地对链表的元素求和。你的程序应该由一些代码组成，这些代码设置堆栈结构，调用函数，然后停止。在这种情况下，该函数应该是Y86-64代码，用于在功能上等同于图1中的C sum list函数的函数（sum list）。使用以下三元素列表测试程序：
@@ -110,17 +109,15 @@ stack:
 
 然后使用yas和yis进行测试,若%rax==0xcba则成功!
 
-![image-20240314223820052](https://cdn.jsdelivr.net/gh/zhzvite/picgoroom@img/img/202403180004858.png)
+![指令编码与操作数字段](./assets/lab4-archlab-02.webp)
 
-## rsum.ys
+### rsum.ys
 
 > **rsum.ys: Recursively sum linked list elements**
 > Write a Y86-64 program rsum.ys that recursively sums the elements of a linked list. This code should be similar to the code in sum.ys, except that it should use a function rsum list that recursively sums a
 > list of numbers, as shown with the C function rsum list in Figure 1. Test your program using the same three-element list you used for testing list.ys.
 >
 > 编写一个Y86-64程序rsum.ys，递归地对链表的元素求和。这段代码应该与sum.ys中的代码类似，只是它应该使用一个函数rsum list来递归地对一个数字列表求和，如图1中的C函数rsum list所示。
-
-
 
 rsum_list
 
@@ -187,16 +184,14 @@ stack:
 
 写完后测试提交,$rax的值正确!
 
-![image-20240314232113865](https://cdn.jsdelivr.net/gh/zhzvite/picgoroom@img/img/202403180004890.png)
+![模拟器执行前后的寄存器变化](./assets/lab4-archlab-03.webp)
 
-## copy.ys
+### copy.ys
 
 >**copy.ys: Copy a source block to a destination block**
 >Write a program (copy.ys) that copies a block of words from one part of memory to another (non-overlapping area) area of memory, computing the checksum (Xor) of all the words copied. Your program should consist of code that sets up a stack frame, invokes a function copy block, and then halts. The function should be functionally equivalent to the C function copy block shown in Figure 1. Test your program using the following three-element source and destination blocks:
 >
 >编写一个程序（copy.ys），将一个字块从内存的一部分复制到内存的另一个（非重叠区域）区域，计算所有复制的字的校验和（Xor）。你的程序应该由建立堆栈框架、调用函数复制块、然后停止的代码组成。该函数在功能上应等同于图1所示的C函数复制块。
-
- 
 
 copy_block
 
@@ -273,11 +268,11 @@ return :
 
 简单教一下，看下%rax中存的返回值，再看下memory中的改变值，类似于下图，完成题目要求，通关Part_A!
 
-![image-20240316191316678](https://cdn.jsdelivr.net/gh/zhzvite/picgoroom@img/img/202403180004934.png)
+![指令执行后的寄存器状态](./assets/lab4-archlab-04.webp)
 
-# Part B
+## Part B
 
-## 前置知识：
+### 前置知识：
 
 >概要：SEQ课本中文版P278 4.3SEQ的实现，图4-27往后。
 >
@@ -293,11 +288,11 @@ return :
 
 图 4-18 给出了对 OPq( 整数和逻辑运算）、rrmovq( 寄存器－寄存器传送）和 irmovq( 立即数－寄存器传送）类型的指令所需的处理。让我们先来考虑一下整数操作。回顾图4-2,可以看到我们小心地选择了指令编码，这样四个整数操作 (addq 、subq 、andq 和 xorq) 都有相同的 icode 值.我们可以以相同的步骤顺序来处理它们，除了 ALU 计算必须根据ifun中编码的具体的指令操作来设定。
 
-![image-20240316230352428](https://cdn.jsdelivr.net/gh/zhzvite/picgoroom@img/img/202403180004965.png)
+![模拟器测试结果](./assets/lab4-archlab-05.webp)
 
 iaddq指令如下：
 
-![image-20240316230542567](https://cdn.jsdelivr.net/gh/zhzvite/picgoroom@img/img/202403180004996.png)
+![顺序处理器各阶段的控制逻辑](./assets/lab4-archlab-06.webp)
 
 取指阶段：从PC中取
 
@@ -316,11 +311,11 @@ iaddq指令如下：
 
 寄存器 ID dstE 表明写端口E 的目的寄存器，计算出来的值 valE 将放在那里。
 
-## 操作
+### 操作
 
 需要更新的部分有以下几部分:
 
-### Fetch Stage
+#### Fetch Stage
 
 - instr_valid=icode in
 
@@ -352,7 +347,7 @@ bool need_valC =
 
 ```
 
-### Decode Stage
+#### Decode Stage
 
 - srcB:rB
 - dstE
@@ -376,7 +371,7 @@ word dstE = [
 
 ```
 
-### Execute Stage 
+#### Execute Stage
 
 - aluA:valC
 - aluB:valB
@@ -406,15 +401,15 @@ word aluB = [
 bool set_cc = icode in { IOPQ, IIADDQ};
 ```
 
-### Memory Stage && PC update
+#### Memory Stage && PC update
 
 ==none==
 
-### 标程
+#### 标程
 
 以下是完整代码：
 
-```(空)
+```text
 #/* $begin seq-all-hcl */
 ####################################################################
 #  HCL Description of Control for Single Cycle Y86-64 Processor SEQ   #
@@ -642,7 +637,7 @@ word new_pc = [
 
 ```
 
-## 测试
+### 测试
 
 修改完后需要通过该HCL文件构建SEQ仿真器（ssim）的新实例，然后对其进行测试：
 
@@ -654,17 +649,15 @@ cd到seq文件夹中输入以下命令：
 make VERSION=full
 ```
 
-**注意：**如果你不含有`Tcl/Tk`，需要在`Makefile`中将对应行注释掉
+**注意**：如果你不含有`Tcl/Tk`，需要在`Makefile`中将对应行注释掉
 
-**注意：**若出现以下问题：
+**注意**：若出现以下问题：
 
-![image-20240317235047306](https://cdn.jsdelivr.net/gh/zhzvite/picgoroom@img/img/202403180004054.png)
+![指令字段在内存中的位置](./assets/lab4-archlab-07.webp)
 
 解决方法：在seq文件夹中打开ssim.c，ctrl+f查询matherr，将相关两行代码注释掉，继续执行`make VERSION=full`
 
-![image-20240317235212547](https://cdn.jsdelivr.net/gh/zhzvite/picgoroom@img/img/202403180004087.png)
-
-
+![编译模拟器时的错误提示](./assets/lab4-archlab-08.webp)
 
 2. 在小的Y86-64程序中测试你的方法
 
@@ -674,7 +667,7 @@ make VERSION=full
 
 如果失败了，还要重新修改你的实现，若成功则类似于下图所示：
 
-![image-20240318000003947](https://cdn.jsdelivr.net/gh/zhzvite/picgoroom@img/img/202403180004118.png)
+![构建脚本中的编译选项](./assets/lab4-archlab-09.webp)
 
 3. 使用基准程序来测试你的方法
 
@@ -684,7 +677,7 @@ cd ../y86-code; make testssim
 
 这将在基准程序上运行ssim，并通过将结果处理器状态与高级ISA仿真中的状态进行比较来检查正确性。注意，这些程序均未测试添加的指令，只是确保你的方法没有为原始说明注入错误。
 
-![image-20240318000047663](https://cdn.jsdelivr.net/gh/zhzvite/picgoroom@img/img/202403180004151.png)
+![模拟器运行日志与结果](./assets/lab4-archlab-10.webp)
 
 4. 一旦可以正确执行基准测试程序，则应在`../ptest`中运行大量的回归测试
 
@@ -696,7 +689,7 @@ cd ../ptest; make SIM=../seq/ssim
 
 出现了大量的warning不用担心，关注结果即可！
 
-![image-20240318000131353](https://cdn.jsdelivr.net/gh/zhzvite/picgoroom@img/img/202403180004185.png)
+![测试程序输出的指令状态](./assets/lab4-archlab-11.webp)
 
 - 测试我们实现的`iaddq`指令
 
@@ -704,13 +697,13 @@ cd ../ptest; make SIM=../seq/ssim
 cd ../ptest; make SIM=../seq/ssim TFLAGS=-i
 ```
 
-![image-20240318000223494](https://cdn.jsdelivr.net/gh/zhzvite/picgoroom@img/img/202403180004223.png)
+![终端中的回归测试结果](./assets/lab4-archlab-12.webp)
 
 若关键信息都Succeed那么就代表这个对于IADDQ的描述是正确的，Part_B通关！
 
 > 这个warning烦了我两天，乱搞之中不知道搞了什么，连make都失败了，索性重头解压tar做了一遍
 
-# Part C
+## Part C
 
 总览：
 
@@ -753,7 +746,7 @@ cd ../ptest; make SIM=../pipe/psim TFLAGS=-i
 
 最初用给定的代码测试得到平均 CPE 约为 15.18 。这里要拿满分平均 CPE 应在 7.5 以下。
 
-## IADDQ优化
+### IADDQ优化
 
 在hcl中仿照part B增加IADDQ指令，然后再ncopy.ys中把addq都改成IADDQ指令，删除不必要的将立即数放入寄存器的指令，得到CPE为12.7.
 
@@ -780,17 +773,17 @@ Npos:
 	jg Loop			# if so, goto Loop:
 ```
 
-## 偷工减料
+### 偷工减料
 
 我们知道iaddq指令会顺便set_cc，所以可以省掉一个`andq %rdx,%rdx`指令，把`iaddq $-1, %rdx`指令移动到`jg loop`上面。然后跑一遍！
 
 **60opts!!!**
 
-![image-20240329120506890](https://cdn.jsdelivr.net/gh/zhzvite/picgoroom@img/img/202403291338326.png)
+![不同数组长度的测试结果](./assets/lab4-archlab-13.webp)
 
 但这是虚假的！用sdrivers测一下就会得到以下结果
 
-![image-20240329120853674](https://cdn.jsdelivr.net/gh/zhzvite/picgoroom@img/img/202403291338450.png)
+![处理器状态与寄存器值](./assets/lab4-archlab-14.webp)
 
 大脑瞬间宕机，思考好一会，发现自己在hcl里面没有对IADDQ改set_cc。
 
@@ -800,15 +793,15 @@ bool set_cc = (E_icode == IOPQ	|| E_icode== IIADDQ) &&
 
 改完后再次运行。
 
-![image-20240329121102637](https://cdn.jsdelivr.net/gh/zhzvite/picgoroom@img/img/202403291338505.png)
+![性能测试汇总](./assets/lab4-archlab-15.webp)
 
 喜提零分！
 
 > pipe-full.hcl要能过../y86-code 和 ../ptest的测试，尤其是这点，benchmark不检查对错，如果psim有问题，benchmark可能会得到很低的CPE，误以为自己得了满分。
 
-## 循环展开
+### 循环展开
 
-### 二路展开
+#### 二路展开
 
 ```asm
 # You can modify this portion
@@ -850,7 +843,7 @@ Score 16.3/60.0
 
 所以我们尝试多路展开，关于对余数的处理，我们可以采取多叉搜索树。
 
-### 十路展开
+#### 十路展开
 
 对于余数[0\~9]采取三叉搜索树，即L0R9分为L0R2和3和L4R9,L0R2又分为0，1，2，L4R9又分为L4R6,7,L8R9.
 
@@ -1011,7 +1004,7 @@ Rem1:
 
 **Score 42.3/60.0**
 
-## 戳气泡
+### 戳气泡
 
 `Y86-64`处理器的流水线有 F(取指)、D(译码)、E(执行)、M(访存)、W(写回) 五个阶段，D 阶段才读取寄存器，M 阶段才读取对应内存值，注意我们在十路展开里面有大量的mr和rm对同一个寄存器进行操作，在中间有空余bubble，可以考虑用多个寄存器来存，来利用其中的bubble空余时间，代码如下
 
@@ -1175,7 +1168,6 @@ Score   57.1/60.0
 
 最后得分:**57.1**差不多就这样吧.
 
-# 小记
+## 小记
 
 这个lab做的挺草率的，书都没怎么看，几乎算是面向题目的学习，lab的难度也确实不高，最后partc就以57.1分收尾了，以后想折腾以后的事，感觉还是有不少能戳气泡，调整的空间，但现在3月29号，要去做字符串，图论，备战校赛了，lab先搁浅搁浅。累的时候再做做emmmm
-

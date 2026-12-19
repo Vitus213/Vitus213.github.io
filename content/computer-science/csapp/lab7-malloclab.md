@@ -8,10 +8,9 @@ tags: ["学习笔记", "CSAPP"]
 category: "CSAPP"
 ---
 
-
 > 充满惰性，在一日又一日的刷视频，一日又一日的打游戏中虚度时间，时不时搞一些表面功夫来打发时间，将本该完成的工作一拖再拖，没有plan，也没有Execution ability，永远在编译，动态调整属于自己的ddl时间，这距离也就一天天拉远，反思！
 
-# Lab前瞻 
+## Lab前瞻
 
 在CSAPP的课本中第九章(虚拟内存）9.9.1开始提及malloc函数和free函数，虚拟内存还不甚了解。~~我都没怎么看这一章，是直接跳过来的emm~~，malloc不初始化它返回的内存
 
@@ -79,9 +78,9 @@ External fragmentation:难以被量化,因为其还要考虑未来的请求
 
 最小块大小可以在不同时刻被分配或者被释放,故最小块大小是max(最小分配块大小,最小空闲块大小)
 
-# Lab预备
+## Lab预备
 
-## **lab前置工作**
+### **lab前置工作**
 
 1. 对于M芯片的mac，在开始实验前需要修改`config.h`文件,修改这一行
 
@@ -95,22 +94,22 @@ External fragmentation:难以被量化,因为其还要考虑未来的请求
 
 2. 下载traces文件并且更改makefile的trace文件路径，[参考下文](https://blog.csdn.net/qq_42241839/article/details/123697377)
 
-## lab结构
+### lab结构
 
 1. 数组结构：最低效，最直接emm
 
 2. 隐式空闲链表（Implicit Free List）：把所有的块连接起来，而且是通过头部中的大小字段隐含地连接着的，每次都需要遍历所有块来找到合适的空闲块。
 
-我们将基于隐式空闲链表，使用立即边界标记合并方式，从头至尾地讲述一个简单分配器的实现。最大的块大小为2^32^ =4GB。代码是 64 位干净的，即代码能不加修改地运行在 32 位 (gcc -m32) 或 64 位 (gcc -m64) 的进程中。
+我们将基于隐式空闲链表，使用立即边界标记合并方式，从头至尾地讲述一个简单分配器的实现。最大的块大小为 $2^{32}$ 字节，即 $4\,\mathrm{GiB}$。代码是 64 位干净的，即代码能不加修改地运行在 32 位 (gcc -m32) 或 64 位 (gcc -m64) 的进程中。
 
-![](https://raw.githubusercontent.com/zhzvite/picgoroom/img/img/202406110118910.png)
+![隐式空闲链表中块的头部、有效载荷和脚部](./assets/lab7-malloclab-01.webp)
 一个块包含了头部，有效载荷，空闲块，和脚部（可能会有)，块大小即为整个块的大小，脚部是头部的副本，和头部一样，头部中分为块大小和填充位两个信息，
 
 3. 显式空闲链表（Explicit Free Lists）：在空闲块中增加两个指针，分别指向链表中前一块和后一块，这样就不需要遍历所有块，只需要遍历空闲块。
 
-## Lab解法
+### Lab解法
 
-### 1.数组结构
+#### 1.数组结构
 
 以数组结构组织malloc，只用malloc 和 realloc函数，只需要开辟新空间，对于realloc，也只需要开辟新空间，简要判断size大小。
 
@@ -225,7 +224,7 @@ return newptr;
 }
 ```
 
-### 2.1隐式空闲列表+First Fit
+#### 2.1隐式空闲列表+First Fit
 
 **基本函数定义**
 
@@ -464,8 +463,6 @@ static void *coalesce(void *bp){
      return bp;
 }
 ```
-
-
 
 **完整代码：**
 
@@ -723,9 +720,9 @@ else {
 
 得分如下：
 
-![image-20240711060851381](https://cdn.jsdelivr.net/gh/zhzvite/picgoroom@img/img/202407110613115.png)
+![分配器的空间利用率与吞吐量](./assets/lab7-malloclab-02.webp)
 
-### 2.2优化next fit
+#### 2.2优化next fit
 
 首次适配：
 
@@ -797,13 +794,11 @@ static void *coalesce(void *bp){
 }
 ```
 
-
-
 优化得分为：
 
-![image-20240711033445368](https://cdn.jsdelivr.net/gh/zhzvite/picgoroom@img/img/202407110613160.png)
+![修改后的分配器测试得分](./assets/lab7-malloclab-03.webp)
 
-### 3.1显式空闲列表+LIFO
+#### 3.1显式空闲列表+LIFO
 
 一种方法是用后进先出 (LIFO) 的顺序维护链表， 将新释放的块放置在链表的开始处。 使用`LIFO`的顺序和首次适配的放置策略,分配器会最先检查最近使用过的块。在这种情况下，释放一个块可以在常数时间内完成。如果使用了边界标记，那么合并也可以在常数时间内完成。
 
@@ -1142,9 +1137,9 @@ else {
 
 评分如下
 
-![image-20240711051622930](https://cdn.jsdelivr.net/gh/zhzvite/picgoroom@img/img/202407110613195.png)
+![分配器各组测试的性能](./assets/lab7-malloclab-04.webp)
 
-### 3.2优化地址维护freelist
+#### 3.2优化地址维护freelist
 
 优化代码：
 
@@ -1186,17 +1181,17 @@ static void insert_freelist(void *bp){
 
 得分如下：
 
-![image-20240711061019718](https://cdn.jsdelivr.net/gh/zhzvite/picgoroom@img/img/202407110613228.png)
+![最终分配器性能报告](./assets/lab7-malloclab-05.webp)
 
-## 后期优化
+### 后期优化
 
-### 分配块舍弃脚部，能获得更大的空间利用率
+#### 分配块舍弃脚部，能获得更大的空间利用率
 
-### 分离链表
+#### 分离链表
 
 正如我们在前面所看到的，一个使用单向空闲块链表的分配器需要与空闲块数量呈线性关系的时间来分配块，为了近似达到最佳适配以及更快寻找适配块，可以根据不同的_大小类_来维护多个空闲链表。本代码采用的每个大小类都是2的幂。这样子就是log2级别的了,按理可以提速很多！
 
-# 参考文章
+## 参考文章
 
 [CSAPP(CMU 15-213)：Lab6 Malloclab详解_csapp malloc lab-CSDN博客](https://blog.csdn.net/qq_42241839/article/details/123697377)
 

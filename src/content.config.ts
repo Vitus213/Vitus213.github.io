@@ -12,6 +12,8 @@ const article = z.object({
   toc: z.boolean().optional(),
   layoutMode: z.enum(["auto", "reading"]).default("auto"),
   tags: z.array(z.string()).optional(), category: z.string().optional(),
+}).refine(data => !data.updated || data.updated >= data.date, {
+  path: ["updated"], message: "Update date precedes publication",
 });
 const period = z.object({
   icon: z.string(),
@@ -23,7 +25,7 @@ export const collections = {
   blog: defineCollection({ loader: files("./content"), schema: article }),
   projects: defineCollection({
     loader: files("./src/content/projects"),
-    schema: article.extend({
+    schema: article.safeExtend({
       category: z.enum(["Systems & Infrastructure", "AI & Developer Tools", "Personal & Learning"]),
       role: z.enum(["Contributor", "Creator", "Coursework"]),
       summary: z.string(), pull: z.number().int().positive().optional(),
